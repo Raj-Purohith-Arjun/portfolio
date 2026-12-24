@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPOOL: the connection drops, the answer doesn't</title>
+<meta name="description" content="SPOOL is a streaming gateway that records every AI reply in a Redis log, so a dropped reader resumes at the exact token. By Raj Purohith Arjun.">
+<meta name="author" content="Raj Purohith Arjun">
+<meta name="theme-color" content="#0a1120">
+<link rel="canonical" href="https://raj-purohith-arjun.github.io/portfolio/spool/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://raj-purohith-arjun.github.io/portfolio/spool/">
+<meta property="og:title" content="SPOOL: the connection drops, the answer doesn't">
+<meta property="og:description" content="A streaming gateway that records every AI reply in a Redis log, so a dropped reader resumes at the exact token. By Raj Purohith Arjun.">
+<meta property="og:image" content="https://raj-purohith-arjun.github.io/portfolio/spool/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SPOOL: The connection drops. The answer doesn't. Two tape reels joined by a recorded tape.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SPOOL: the connection drops, the answer doesn't">
+<meta name="twitter:description" content="A streaming gateway that records every AI reply in a Redis log, so a dropped reader resumes at the exact token. By Raj Purohith Arjun.">
+<meta name="twitter:image" content="https://raj-purohith-arjun.github.io/portfolio/spool/og.png">
+<meta name="twitter:image:alt" content="SPOOL: The connection drops. The answer doesn't. Two tape reels joined by a recorded tape.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1120'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%2335d6c4'/%3E%3Cg fill='%230a1120'%3E%3Ccircle cx='16' cy='16' r='2'/%3E%3Ccircle cx='16' cy='9.6' r='2.8'/%3E%3Ccircle cx='10.5' cy='19.2' r='2.8'/%3E%3Ccircle cx='21.5' cy='19.2' r='2.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:400 800;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Martian Mono";src:url(martian-mono.woff2) format("woff2");font-weight:400 600;font-display:swap}
+:root{
+  --ink:#0a1120;--ink-2:#0f192d;--ink-3:#17243d;--line:#263652;--line-2:#3d5175;
+  --text:#eaf0f8;--soft:#b4c0d3;--mute:#8d9cb5;--teal:#35d6c4;--on-teal:#04211e;
+  --mono:"Martian Mono",ui-monospace,Menlo,monospace;--bar:60px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--text);font:400 17px/1.55 Archivo,system-ui,sans-serif}
+a{color:var(--teal);text-underline-offset:.2em}
+h1,h2,h3,p,dl,dd,ol,ul,pre{margin:0}
+ol,ul{padding:0;list-style:none}
+h1,h2{font-stretch:118%;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(35px,6.1vw,84px);line-height:1}
+h2{font-size:clamp(30px,4.3vw,56px);line-height:1.06}
+h3{font-size:19px;font-stretch:108%;font-weight:650;line-height:1.25}
+code,.mono{font-family:var(--mono);font-size:.78em}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1240px,100% - 48px);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:30;background:var(--teal);color:var(--on-teal);padding:10px 16px;border-radius:6px}
+.skip:focus{top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;border:1px solid var(--line-2);border-radius:6px;background:transparent;color:var(--text);font:600 16px/1.2 Archivo,system-ui,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.btn:hover{border-color:var(--text)}
+.btn.main{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.btn.main:hover{background:#6be5d7}
+.btn[aria-disabled=true]{background:var(--ink-3);border-color:var(--line);color:var(--soft);cursor:default}
+
+/* Header: the tape under it winds on as you scroll. */
+header{position:sticky;top:0;z-index:20;height:var(--bar);background:var(--ink)}
+header::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--line)}
+#wind{position:absolute;inset:auto 0 0;height:3px;z-index:1;background:var(--teal);transform:scaleX(0);transform-origin:left}
+nav{height:100%;display:flex;align-items:center;gap:28px}
+nav a{color:var(--soft);text-decoration:none;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
+nav a:hover{color:var(--text)}
+nav .brand{gap:10px;color:var(--text);font-size:20px;font-weight:750;font-stretch:122%;letter-spacing:.01em}
+nav .brand svg{width:28px;height:28px}
+nav .push{margin-left:auto}
+
+/* Reels */
+.reel{display:block;overflow:visible}
+.reel .pack{fill:var(--teal)}
+.reel .flange{fill:#22334f}
+.reel .rim{fill:none;stroke:var(--line-2);stroke-width:2}
+.reel .spin{transition:transform .19s linear}
+.reel.off .flange{fill:none;stroke:var(--line-2);stroke-width:1.5;stroke-dasharray:4 5}
+.reel.off .pack,.reel.off .rim{display:none}
+
+/* Tape: one cell per token */
+.tape{position:relative;height:20px;background:var(--ink-3);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)));mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)))}
+.tape i{position:absolute;inset:0 auto 0 0;width:0;background:var(--teal)}
+.tape.thin{height:10px}.tape.thin i{background:var(--text)}
+.heads{position:relative;height:30px}
+.head{position:absolute;top:0;width:0}
+.head::before{content:"";position:absolute;left:-7px;top:3px;border:7px solid transparent;border-top:0;border-bottom:9px solid var(--text)}
+.head span{position:absolute;top:14px;white-space:nowrap;font:500 11px/1.4 var(--mono);color:var(--soft)}
+
+/* Hero */
+.hero{padding:clamp(36px,3.6vw,52px) 0 0}
+.lead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 48px;margin:20px 0 28px}
+.lead p{flex:1 1 440px;max-width:660px;font-size:clamp(18px,1.7vw,21px);line-height:1.45;color:var(--soft)}
+.deck{border:1px solid var(--line);border-radius:10px;background:var(--ink-2)}
+.controls{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--ink-2);border-radius:10px 10px 0 0}
+.controls p{flex:1;color:var(--soft);font-size:16px;line-height:1.35}
+.lanes{display:grid;grid-template-columns:1fr 1fr}
+.lane{padding:20px 28px 24px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.lane+.lane{border-left:1px solid var(--line)}
+.title{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.lane h2{font-size:22px;letter-spacing:-.01em}
+.wire{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
+.wire b{flex:1;height:2px;background:var(--line-2);position:relative}
+.wire.live b{background:var(--text)}
+.wire b::after{content:"";position:absolute;inset:-3px 40%;background:var(--ink-2);display:none}
+.wire.cut b{background:var(--line-2)}.wire.cut b::after{display:block}
+.wire em{font-style:normal;min-width:92px;text-align:right}
+.reply{display:grid;font-size:clamp(17px,1.5vw,20px);line-height:1.5}
+.reply>*{grid-area:1/1}
+.reply .ghost{visibility:hidden}
+.reply .lost{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.reply .caught{color:var(--teal)}
+.reply .here{display:inline-block;width:3px;height:1.05em;margin-right:5px;vertical-align:-.17em;background:var(--teal)}
+.tally{display:flex;gap:22px;text-align:right}
+.tally div{display:flex;flex-direction:column-reverse}
+.tally dt{white-space:nowrap;font-size:13px;color:var(--mute)}
+.tally dd{font-size:26px;line-height:1.1;font-weight:700;font-stretch:112%;font-variant-numeric:tabular-nums}
+
+.reels{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.reels .reel{width:clamp(84px,9.4vw,136px);height:auto;flex:none}
+.reels p{font-size:15px;line-height:1.4;text-align:center;color:var(--soft);max-width:210px}
+.reels strong{display:block;font-size:17px;font-weight:650;color:var(--text)}
+.machine .tape{margin:0 clamp(42px,4.7vw,68px);margin-top:-6px}
+.machine .heads{margin:0 clamp(42px,4.7vw,68px)}
+.machine .none{height:45px;margin:-1px clamp(42px,4.7vw,68px) 0;border-top:1.5px dashed var(--line-2)}
+
+/* Sections */
+section.s{padding:clamp(80px,10vw,140px) 0 0}
+.intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end;margin-bottom:clamp(32px,4vw,52px)}
+.intro p{color:var(--soft);font-size:18px;max-width:520px}
+.small{font-size:15px;color:var(--mute);line-height:1.5}
+.small a{color:var(--soft)}
+
+/* Idea */
+.log{display:grid;grid-template-columns:216px minmax(0,1fr);gap:0 28px;align-items:center}
+.log .who{line-height:1.3}
+.log .who b{display:block;font-weight:650;font-size:18px}
+.log .who span{font-size:15px;color:var(--mute)}
+.log .writer{display:flex;align-items:center;gap:14px}
+.log .writer .reel{width:76px;height:76px;flex:none}
+.log .tape.big{height:46px}
+.log .row{display:contents}
+.log .row>*{margin-top:26px}
+.log .track{padding-top:8px}
+.log .track .tape,.log .start,.log .head::before{opacity:.35;transition:opacity .3s}
+.log .on .tape,.log .on .start,.log .on .head::before{opacity:1}
+.log .start{position:absolute;top:0;width:2px;height:26px;margin-top:-8px;background:var(--text)}
+.log .track>div{position:relative}
+.after{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:32px}
+
+/* Switch servers */
+.switch{border:1px solid var(--line);border-radius:10px;background:var(--ink-2);padding:clamp(18px,3vw,36px)}
+.switch .cap{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:15px;color:var(--soft)}
+.servers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,4vw,64px);padding:0 clamp(0px,7vw,110px)}
+.server{position:relative;margin:44px 0;padding:18px;border:1px solid var(--line-2);border-radius:8px;background:var(--ink);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.server::before,.server::after{content:"";position:absolute;left:50%;width:3px;margin-left:-1.5px;height:44px;background:var(--line)}
+.server::before{bottom:100%}.server::after{top:100%}
+.server.serving{border-color:var(--teal)}
+.server.serving::before,.server.serving::after{background:var(--teal)}
+.server.dead{border-style:dashed;background:transparent}
+.server.dead::before,.server.dead::after{background:none;border-left:3px dotted var(--line)}
+.server h3 span{display:block;font-weight:400;font-size:15px;color:var(--soft);font-stretch:100%}
+.server.dead h3{color:var(--mute)}
+.reader{border-radius:8px;background:var(--ink);border:1px solid var(--line);padding:20px 22px}
+.reader .cap{margin-bottom:12px;flex-wrap:wrap}
+.switch+.small{margin-top:18px;max-width:760px}
+
+/* Grace window */
+.grace{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px 64px;align-items:end}
+.read output{display:block}
+.read .t{font-size:20px;font-weight:650;margin-bottom:20px}
+.read .t span{margin-left:8px;color:var(--teal)}
+.read .n{font-size:clamp(56px,7.4vw,104px);line-height:.95;font-weight:700;font-stretch:112%;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.read .n.b{font-size:clamp(38px,4.4vw,60px);margin-top:22px}
+.read .k{display:flex;align-items:center;gap:9px;color:var(--soft);margin-top:8px}
+.read .k::before{content:"";width:12px;height:12px;border-radius:2px;background:var(--teal)}
+.read .k.b::before{background:var(--soft)}
+.plot{position:relative;height:250px;display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--line-2);background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.plot span{position:absolute;left:0;font-size:12px;color:var(--mute);transform:translateY(-19px)}
+.col{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;cursor:pointer}
+.col i{width:min(24px,34%);border-radius:4px 4px 0 0;background:var(--teal);opacity:.42}
+.col i+i{background:var(--soft)}
+.col.sel{background:rgba(141,156,181,.12)}.col.sel i{opacity:1}
+.slide{position:relative;padding-top:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:calc(600%/7 + 44px);margin:0 0 0 calc(100%/14 - 22px);height:48px;background:transparent;cursor:grab;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--teal) var(--p),var(--line-2) var(--p));border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--teal) var(--p),var(--line-2) var(--p));border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-20px;border-radius:50%;border:0;background:var(--thumb) center/100%}
+input[type=range]::-moz-range-thumb{width:44px;height:44px;border-radius:50%;border:0;background:var(--thumb) center/100%}
+.stops{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.stops .sel{color:var(--text);font-weight:650}
+.stops small{display:block;font-size:13px;color:var(--teal);font-weight:400}
+details{margin-top:22px}
+summary{cursor:pointer;color:var(--soft);width:max-content;padding:10px 0}
+table{border-collapse:collapse;width:100%;max-width:560px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{font-weight:600;color:var(--soft)}
+
+/* Lifecycle */
+.life{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);border:1px solid var(--line);border-radius:10px;background:var(--ink-2)}
+#map{position:relative;margin:clamp(18px,2.4vw,32px)}
+#map svg{position:absolute;inset:0;width:100%;height:100%}
+#map path.e{fill:none;stroke:var(--line-2);stroke-width:1.5}
+#map path.e.on{stroke:var(--teal);stroke-width:3}
+#map text{font:400 13px Archivo,sans-serif;fill:var(--soft);text-anchor:middle}
+.node{position:absolute;transform:translate(-50%,-50%);height:48px;padding:0;border:1.5px solid var(--line-2);border-radius:24px;background:var(--ink);color:var(--text);font:600 14px Archivo,sans-serif;font-stretch:108%;cursor:pointer;touch-action:manipulation}
+.node.end{border-radius:5px}
+.node:hover{border-color:var(--text)}
+.node[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.about{border-left:1px solid var(--line);padding:clamp(22px,2.6vw,34px);min-height:380px}
+.about h3{font-size:26px}
+.about p{margin:10px 0 22px;color:var(--soft)}
+.about .lbl{margin:0 0 4px;font-size:15px;color:var(--mute)}
+.move{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:400 16px/1.3 Archivo,sans-serif;text-align:left;cursor:pointer}
+.move span{color:var(--teal);font-weight:600;font-size:14px;white-space:nowrap}
+.move:hover{color:var(--teal)}
+
+/* Guarantees */
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rules a{display:flex;flex-direction:column;height:100%;padding:0 20px 24px;border-radius:4px;background:#dfe8f2;color:#34435c;text-decoration:none;font-size:16px;line-height:1.45}
+.rules span{display:flex;justify-content:space-between;margin:0 -20px 16px;padding:9px 20px;border-bottom:2px solid var(--ink);font:500 12px/1.6 var(--mono);color:#34435c}
+.rules i{font-style:normal}
+.rules h3{color:var(--ink);margin-bottom:6px;font-size:23px;font-stretch:114%;letter-spacing:-.01em}
+.rules a:hover{background:#fff}
+
+/* Performance */
+.cost{display:grid;gap:34px}
+.cost li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 28px;align-items:center}
+.cost .lab{font-size:19px;font-weight:600}
+.cost .run{display:flex;align-items:center;gap:16px}
+.cost .bar{position:relative;height:28px;flex:none;border-radius:0 4px 4px 0;background:var(--ink-3)}
+.cost .bar i{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0;background:var(--teal)}
+.cost .v{white-space:nowrap;font-size:clamp(22px,2.4vw,32px);font-weight:700;font-stretch:110%;line-height:1.1}
+.cost .v small{display:block;font:400 14px/1.5 Archivo,sans-serif;color:var(--mute)}
+#perf .small{margin-top:32px;max-width:820px}
+
+/* Start */
+.start-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px 72px}
+.start-grid h2{margin-bottom:28px}
+.cmd{border:1px solid var(--line);border-radius:8px;background:#070c17;overflow:hidden}
+.cmd div{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 20px;border-bottom:1px solid var(--line);font-size:15px;color:var(--mute)}
+.cmd pre{padding:20px;overflow-x:auto;font:400 13px/2 var(--mono)}
+.start-grid .cmd+p{margin-top:18px;color:var(--soft)}
+.adr a{display:block;padding:16px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--soft);font-size:16px}
+.adr li:last-child a{border-bottom:1px solid var(--line)}
+.adr b{display:block;font-size:19px;font-weight:650;color:var(--text)}
+.adr a:hover b{color:var(--teal)}
+
+.maker{display:flex;flex-wrap:wrap;align-items:center;gap:24px 40px;padding:clamp(80px,10vw,130px) 0 56px}
+.maker .reel{width:112px;height:112px;flex:none}
+.maker p{flex:1 1 420px;font-size:clamp(26px,3.4vw,44px);line-height:1.12;font-weight:700;font-stretch:116%;letter-spacing:-.02em}
+.maker span{display:block;color:var(--mute);font-size:.5em;font-weight:500;font-stretch:100%;letter-spacing:0;margin-bottom:6px}
+.links{display:flex;flex-wrap:wrap;gap:12px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px}
+
+@media (max-width:900px){
+  .intro,.grace,.life,.start-grid{grid-template-columns:minmax(0,1fr)}
+  .about{border-left:0;border-top:1px solid var(--line);min-height:400px}
+  .rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rules li:last-child{grid-column:1/-1}
+  .lane h2{font-size:18px}
+  nav .sec{display:none}nav .gh{margin-left:auto}
+  .read{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 40px;align-items:end}
+  .read .t{grid-column:1/-1}
+  .read .n.b{font-size:clamp(56px,7.4vw,104px);margin:0}
+}
+@media (max-width:640px){
+  .wrap{width:calc(100% - 32px)}
+  nav{gap:16px}nav a{font-size:14px}nav .brand{font-size:17px}nav .brand svg{width:24px;height:24px}
+  .lanes{grid-template-columns:minmax(0,1fr)}
+  .lane{padding:20px 16px;gap:14px}
+  .lane+.lane{border-left:0;border-top:1px solid var(--line)}
+  .controls{position:sticky;top:var(--bar);z-index:5;flex-wrap:wrap;padding:12px 16px}
+  .controls p{flex:1 0 100%;order:1;min-height:44px;font-size:15px}
+  .controls .main{flex:1}
+  .reply{font-size:16px}
+  .reels p{font-size:14px}.reels strong{font-size:15px}
+  .log{grid-template-columns:minmax(0,1fr)}
+  .log .row{display:block}.log .row>*{margin-top:0}.log .row{margin-top:22px}
+  .log .writer{margin-bottom:12px}
+  .servers{padding:0}
+  .server{padding:14px;flex-direction:column;align-items:stretch}
+  .server .btn{padding:0 8px;font-size:15px}
+  .rules{grid-template-columns:minmax(0,1fr)}
+  .cost li{grid-template-columns:minmax(0,1fr)}
+  .plot{height:200px}
+  .read .n,.read .n.b{font-size:46px}.read{gap:0 24px}
+  .read .k{font-size:15px;line-height:1.3}
+  .cmd pre{font-size:11.5px;padding:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<nav class="wrap" aria-label="Main">
+<a href="/portfolio/">← Raj’s portfolio</a>
+<a class="brand" href="#top" aria-label="SPOOL, back to top"><svg data-reel="logo"></svg>SPOOL</a>
+<a class="sec push" href="#idea">The idea</a>
+<a class="sec" href="#grace">Grace window</a>
+<a class="sec" href="#rules">Guarantees</a>
+<a class="sec" href="#start">Quickstart</a>
+<a class="gh" href="https://github.com/Raj-Purohith-Arjun/SPOOL">GitHub</a>
+</nav>
+<div id="wind"></div>
+</header>
+
+<main id="main">
+<section class="hero wrap" id="top">
+<h1>The connection drops.<br>The answer doesn’t.</h1>
+<div class="lead">
+<p>SPOOL is a streaming gateway for AI replies. It records every token in a Redis log, so a reader who gets cut off picks up at the exact token they missed.</p>
+<a class="btn main" href="https://github.com/Raj-Purohith-Arjun/SPOOL">View SPOOL on GitHub</a>
+</div>
+
+<div class="deck" id="deck" role="group" aria-label="Try it: cut the connection to two gateways">
+<div class="controls">
+<p id="deck-status" role="status">Both gateways are streaming the same reply.</p>
+<button type="button" class="btn" id="deck-pause">Pause</button>
+<button type="button" class="btn main" id="cut">Cut connection</button>
+</div>
+<div class="lanes">
+<div class="lane" id="ord">
+<div class="title"><h2>An ordinary gateway</h2>
+<dl class="tally"><div><dt>Model calls</dt><dd class="calls">1</dd></div><div><dt>Tokens made</dt><dd class="made">0</dd></div></dl>
+</div>
+<div class="machine">
+<div class="reels"><svg data-reel="off"></svg><p><strong>No log</strong>The reply only lives on the connection.</p><svg data-reel="off"></svg></div>
+<div class="none"></div>
+</div>
+<div class="wire"><span>Model</span><b></b><span>Reader</span><em></em></div>
+<div class="reply"><p class="ghost" aria-hidden="true"></p><p class="txt"></p></div>
+</div>
+<div class="lane" id="spo">
+<div class="title"><h2>SPOOL</h2>
+<dl class="tally"><div><dt>Model calls</dt><dd class="calls">1</dd></div><div><dt>Tokens made</dt><dd class="made">0</dd></div></dl>
+</div>
+<div class="machine">
+<div class="reels"><svg data-reel="a"></svg><p><strong>Redis log</strong><span id="logged"></span></p><svg data-reel="b"></svg></div>
+<div class="tape"><i></i></div>
+<div class="heads" aria-hidden="true"><div class="head"><span></span></div></div>
+</div>
+<div class="wire"><span>Log</span><b></b><span>Reader</span><em></em></div>
+<div class="reply"><p class="ghost" aria-hidden="true"></p><p class="txt"></p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="s wrap" id="idea">
+<div class="intro">
+<h2>The connection doesn’t own the stream. The log does.</h2>
+<p>One producer writes each token to a Redis log, once. Every connection is just a reader at some offset, so readers can join, leave and come back without touching the model call.</p>
+</div>
+<div class="log" id="log">
+<div class="writer"><svg data-reel="w"></svg><div class="who"><b>Producer</b><span id="w-n">Writes with XADD</span></div></div>
+<div class="tape big"><i></i></div>
+</div>
+<div class="after"><button type="button" class="btn" id="log-play">Pause</button><p class="small">Each cell is one token. A reader asks for everything after its last event ID, catches up from the log, then follows live.</p></div>
+</section>
+
+<section class="s wrap" id="servers">
+<div class="intro">
+<h2>Kill the server. Keep the sentence.</h2>
+<p>Servers hold no reply of their own. If the one you’re reading from goes away, any other server can read the same log from the same offset.</p>
+</div>
+<div class="switch" id="switch" role="group" aria-label="Try it: kill the server a reader is connected to">
+<div class="cap"><span>Redis log</span><span id="sw-w"></span></div>
+<div class="tape"><i></i></div>
+<div class="servers">
+<div class="server" data-s="A"><h3>Server A<span></span></h3><button type="button" class="btn">Kill server A</button></div>
+<div class="server" data-s="B"><h3>Server B<span></span></h3><button type="button" class="btn">Kill server B</button></div>
+</div>
+<div class="reader">
+<div class="cap"><strong>Reader</strong><span id="sw-status" role="status"></span></div>
+<div class="reply"><p class="ghost" aria-hidden="true"></p><p class="txt"></p></div>
+</div>
+</div>
+<p class="small">This is about readers: here the model call runs on a third server. If the server making the call dies, the tokens already in the log stay readable, but no provider can resume that call. <a href="https://github.com/Raj-Purohith-Arjun/SPOOL/blob/main/docs/invariants.md#known-limitation-producer-death">Read the limitation</a></p>
+</section>
+
+<section class="s wrap" id="grace">
+<div class="intro">
+<h2>How long should it wait for you?</h2>
+<p>When the last reader leaves, SPOOL keeps the model call running for a short grace window. Too short and retries find nothing to rejoin. Too long and you pay for tokens nobody reads.</p>
+</div>
+<div class="grace">
+<div class="read">
+<p class="t" id="g-t"></p>
+<div><p class="n" id="g-a"></p><p class="k">retries reattached</p></div>
+<div><p class="n b" id="g-b"></p><p class="k b">tokens wasted</p></div>
+</div>
+<div>
+<div class="plot" id="plot" aria-hidden="true"><span style="top:0">100%</span><span style="top:50%">50%</span></div>
+<div class="slide"><label class="sr" for="win">Grace window</label><input type="range" id="win" min="0" max="6" step="1" value="4"></div>
+<div class="stops" id="stops" aria-hidden="true"></div>
+</div>
+</div>
+<details><summary>Show all seven measurements</summary>
+<table><thead><tr><th scope="col">Grace window</th><th scope="col">Retries reattached</th><th scope="col">Tokens wasted</th></tr></thead><tbody id="g-table"></tbody></table></details>
+<p class="small">Means of 30 runs per setting, on in-memory stores at 15× speed, shown as real-time equivalents. Tokens are synthetic and the reply lasts 30 seconds; waste is measured when the reader never returns. <a href="https://github.com/Raj-Purohith-Arjun/SPOOL/blob/main/docs/benchmarks/README.md">Method and data</a></p>
+</section>
+
+<section class="s wrap" id="life">
+<div class="intro">
+<h2>The life of a reply</h2>
+<p>Seven states. The one that matters is the way back from DRAINING to RUNNING: a reader returned in time. Pick a state, or follow what happens next.</p>
+</div>
+<div class="life">
+<div id="map" role="group" aria-label="States of a reply"></div>
+<div class="about" id="about" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="s wrap" id="rules">
+<div class="intro">
+<h2>What SPOOL guarantees</h2>
+<p>Nine rules, each written down with the test or measurement behind it.</p>
+</div>
+<ul class="rules" id="rule-list"></ul>
+</section>
+
+<section class="s wrap" id="perf">
+<div class="intro">
+<h2>What the log costs</h2>
+<p>Writing every token to Redis takes time. Alone, a stream pays about half a millisecond per token. With 50 at once, about 11.5.</p>
+</div>
+<ul class="cost" id="cost"></ul>
+<p class="small">Added time per token at the median, with the slowest 1% (p99) as the darker length. 50 tokens per stream on one machine with local Redis in Docker, against an unthrottled in-process stream. <a href="https://github.com/Raj-Purohith-Arjun/SPOOL#2-real-redis-latency-overhead">Results</a> and <a href="https://github.com/Raj-Purohith-Arjun/SPOOL/blob/main/docs/benchmarks/README.md">benchmark docs</a></p>
+</section>
+
+<section class="s wrap" id="start">
+<div class="start-grid">
+<div>
+<h2>Run it</h2>
+<div class="cmd"><div><span>You need Git and Docker</span><button type="button" class="btn" id="copy">Copy</button></div>
+<pre id="cmds" tabindex="0" aria-label="Quickstart commands">git clone https://github.com/Raj-Purohith-Arjun/SPOOL.git
+cd SPOOL
+cp .env.example .env
+docker compose up -d --build</pre></div>
+<p>Then open <code>localhost:8000/demo</code> to start a reply, drop the connection and resume it. It uses synthetic tokens by default, so you don’t need an API key.</p>
+<p class="sr" role="status" id="copy-status"></p>
+</div>
+<div>
+<h2>Why it’s built this way</h2>
+<ul class="adr">
+<li><a href="https://github.com/Raj-Purohith-Arjun/SPOOL/blob/main/docs/adr/001-token-log-and-sse-ids.md"><b>One append-only log per reply</b>Every event ID carries its place in the log.</a></li>
+<li><a href="https://github.com/Raj-Purohith-Arjun/SPOOL/blob/main/docs/adr/002-lease-fencing-and-producer.md"><b>One writer, with a fenced lease</b>A stalled server can’t wake up and corrupt the log.</a></li>
+<li><a href="https://github.com/Raj-Purohith-Arjun/SPOOL/blob/main/docs/adr/003-subscriber-zset-and-deferred-cancel.md"><b>Wait before cancelling</b>A dropped connection isn’t the same as giving up.</a></li>
+<li><a href="https://github.com/Raj-Purohith-Arjun/SPOOL/blob/main/docs/adr/004-choosing-drain-timeout.md"><b>Five seconds by default</b>The shortest tested window where every retry reattached.</a></li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="wrap maker">
+<svg data-reel="end"></svg>
+<p><span>Designed and built by</span>Raj Purohith Arjun</p>
+<div class="links"><a class="btn main" href="https://github.com/Raj-Purohith-Arjun/SPOOL">SPOOL on GitHub</a><a class="btn" href="/portfolio/">Raj’s portfolio</a></div>
+</section>
+</main>
+<footer><p class="wrap small">Visuals on this page are simulated in your browser. Benchmarks come from the repository.</p></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var WORDS=('A tape recorder never waits for its listener. The tape keeps moving past the record head while you step out of the room. '+
+ 'Come back, find the spot where you stopped, and press play. Nothing is missing, and nothing has to be said twice.').split(' ');
+var N=WORDS.length;
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function setText(node,t){if(node.textContent!==t)node.textContent=t;}
+
+/* ---- Reels: a wound pack seen through three windows in the flange ---- */
+function pt(r,deg){var a=deg*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2);}
+function flange(){
+  var d='M62 0A62 62 0 1 0 -62 0A62 62 0 1 0 62 0Z';
+  [-90,30,150].forEach(function(c){d+='M'+pt(54,c-43)+'A54 54 0 0 1 '+pt(54,c+43)+'L'+pt(25,c+34)+'A25 25 0 0 0 '+pt(25,c-34)+'Z';});
+  return d+'M7 0A7 7 0 1 0 -7 0A7 7 0 1 0 7 0Z';
+}
+var FLANGE=flange(),reels={};
+$$('[data-reel]').forEach(function(s){
+  var k=s.getAttribute('data-reel');
+  s.setAttribute('viewBox','-64 -64 128 128');s.setAttribute('aria-hidden','true');s.setAttribute('class','reel'+(k==='off'?' off':''));
+  s.innerHTML='<circle class="pack" r="52"/><g class="spin"><path class="flange" fill-rule="evenodd" d="'+FLANGE+'"/></g><circle class="rim" r="62"/>';
+  reels[k]={pack:$('.pack',s),spin:$('.spin',s)};
+});
+/* Wound length is proportional to area, as on a real reel. */
+function wind(r,frac,turn){r.pack.setAttribute('r',Math.sqrt(26*26+frac*(56*56-26*26)).toFixed(1));if(!calm)r.spin.style.transform='rotate('+turn+'deg)';}
+document.documentElement.style.setProperty('--thumb','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64 128 128"><circle r="62" fill="#0a1120"/><circle r="50" fill="#35d6c4"/><path fill="#eaf0f8" fill-rule="evenodd" d="'+FLANGE+'"/></svg>')+'")');
+
+function onScroll(){var h=document.documentElement,p=h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight);$('#wind').style.transform='scaleX('+p+')';if(!calm)reels.logo.spin.style.transform='rotate('+(-h.scrollTop/6)+'deg)';}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* ---- A clock that only runs while its section is on screen ---- */
+function clock(node,ms,step){
+  var c={on:!calm,seen:false,id:0},sync=function(){clearInterval(c.id);c.id=0;if(c.on&&c.seen&&!document.hidden)c.id=setInterval(step,ms);};
+  c.set=function(on){c.on=on;sync();};
+  new IntersectionObserver(function(e){c.seen=e[e.length-1].isIntersecting;sync();},{threshold:.12}).observe(node);
+  document.addEventListener('visibilitychange',sync);
+  return c;
+}
+/* Reply text up to `to`, with the resume point marked and caught-up words in teal. */
+function reply(p,to,o){
+  o=o||{};var f=document.createDocumentFragment(),run=null,kind=null;
+  for(var i=0;i<Math.max(to,o.lost||0);i++){
+    if(i===o.at&&i<to){f.appendChild(el('i','here'));kind=null;}
+    var k=i>=to?'lost':(o.at!=null&&i>=o.at&&i<o.end?'caught':'');
+    if(k!==kind){run=el('span',k,'');f.appendChild(run);kind=k;}
+    run.textContent+=WORDS[i]+' ';
+  }
+  p.textContent='';p.appendChild(f);
+}
+$$('.reply .ghost').forEach(function(g){g.textContent=WORDS.join(' ')+' .';});
+$$('.tape').forEach(function(t){t.style.setProperty('--n',N);});
+function fill(t,n){$('i',t).style.width=(n/N*100)+'%';}
+function place(h,n,text){var x=n/N*100;h.style.left=x+'%';var s=$('span',h);setText(s,text);s.style.transform='translateX(-'+x+'%)';}
+
+/* ---- Hero ---- */
+(function(){
+  var s,cut=$('#cut'),pause=$('#deck-pause'),status=$('#deck-status'),A=$('#ord'),B=$('#spo');
+  function reset(at){s={phase:'live',w:at,r:at,o:at,cutAt:0,at:null,end:0,t:0,hold:0};}
+  function wire(lane,cls,text){$('.wire',lane).className='wire '+cls;setText($('.wire em',lane),text);}
+  function paint(){
+    var again=s.phase==='after',gone=s.phase==='cut';
+    reply($('.txt',A),again?s.o:(gone?0:s.o),{lost:again||gone?s.cutAt:0});
+    reply($('.txt',B),s.r,again?{at:s.at,end:s.end}:null);
+    wire(A,gone?'cut':'live',gone?'Lost':again?'Restarted':'Connected');
+    wire(B,gone?'cut':'live',gone?'Lost':again?'Resumed':'Connected');
+    setText($('.calls',A),again?'2':'1');setText($('.made',A),String(again?s.cutAt+s.o:gone?s.cutAt:s.o));setText($('.made',B),String(s.w));
+    setText($('#logged'),s.w+' tokens kept');
+    fill($('.tape',B),s.w);place($('.head',B),s.r,gone?'Reader left here':'Reader');
+    wind(reels.a,1-s.w/N,-s.w*24);wind(reels.b,s.w/N,-s.w*24);
+    setText(status,gone?'Connection lost after token '+s.cutAt+'. SPOOL is still recording.':
+      again?'Reconnected. The ordinary gateway starts over. SPOOL resumes at token '+(s.cutAt+1)+'.':'Both gateways are streaming the same reply.');
+    setText(cut,gone?'Reconnecting…':again?'Cut it again':'Cut connection');
+    cut.setAttribute('aria-disabled',gone?'true':'false');
+    setText(pause,c.on?'Pause':'Play');
+  }
+  function step(){
+    if(s.phase==='live'){if(s.w<N){s.w++;s.r=s.o=s.w;}else if(++s.hold>16)reset(0);}
+    else if(s.phase==='cut'){s.w=Math.min(N,s.w+1);if(++s.t>=11){s.phase='after';s.at=s.cutAt;s.end=s.w;s.o=0;}}
+    else{s.o=Math.min(N,s.o+1);s.w=Math.min(N,s.w+1);s.r=Math.min(s.w,s.r+2);if(s.o===N&&s.r===N)c.set(false);}
+    paint();
+  }
+  cut.addEventListener('click',function(){
+    if(s.phase==='cut')return;
+    if(s.phase==='after'||s.w<4||s.w>N-6)reset(18);
+    s.phase='cut';s.cutAt=s.w;s.t=0;c.set(true);paint();
+  });
+  pause.addEventListener('click',function(){if(!c.on&&s.phase==='after'&&s.o===N)reset(0);c.set(!c.on);paint();});
+  reset(calm?18:6);var c=clock($('#deck'),200,step);paint();
+})();
+
+/* ---- One log, three readers ---- */
+(function(){
+  var READERS=[{name:'Phone',note:'reads from the start',from:0,t:3},{name:'Laptop',note:'returns at token 13',from:12,t:22},{name:'Tablet',note:'returns at token 25',from:24,t:30}];
+  var log=$('#log'),btn=$('#log-play'),t,w,done;
+  READERS.forEach(function(r){
+    r.row=el('div','row');var who=el('div','who');who.appendChild(el('b','',r.name));who.appendChild(el('span','',r.note));
+    r.track=el('div','track');var box=el('div'),tp=el('div','tape thin');tp.style.setProperty('--n',N);tp.appendChild(el('i'));tp.firstChild.style.left=r.from/N*100+'%';
+    var st=el('i','start');st.style.left=r.from/N*100+'%';
+    var hs=el('div','heads');r.head=el('div','head');r.head.appendChild(el('span'));hs.appendChild(r.head);hs.setAttribute('aria-hidden','true');
+    box.appendChild(tp);box.appendChild(st);box.appendChild(hs);r.track.appendChild(box);r.bar=tp.firstChild;
+    r.row.appendChild(who);r.row.appendChild(r.track);log.appendChild(r.row);
+  });
+  function reset(){t=0;w=0;done=false;READERS.forEach(function(r){r.p=r.from;r.on=false;});}
+  function advance(){t++;w=Math.min(N,w+1);READERS.forEach(function(r){if(t>=r.t){r.on=true;r.p=Math.min(w,r.p+(r.p<w-1?2:1));}});
+    done=w===N&&READERS.every(function(r){return r.p===N;});}
+  function paint(){
+    fill($('.tape.big',log),w);wind(reels.w,w/N,-w*24);setText($('#w-n'),w===N?'Finished, '+N+' tokens':'Writing token '+Math.max(1,w));
+    READERS.forEach(function(r){r.row.className='row'+(r.on?' on':'');r.bar.style.width=(r.p-r.from)/N*100+'%';
+      place(r.head,r.p,!r.on?'Away':r.p===N?'Has it all':r.p<w?'Catching up':'Live');});
+    setText(btn,done?'Play again':c.on?'Pause':'Play');
+  }
+  btn.addEventListener('click',function(){if(done){reset();c.set(true);}else c.set(!c.on);paint();});
+  reset();var c=clock(log,210,function(){advance();if(done)c.set(false);paint();});
+  if(calm)for(var i=0;i<32;i++)advance();
+  paint();
+})();
+
+/* ---- Two servers, one reader ---- */
+(function(){
+  var box=$('#switch'),cards={},s;
+  $$('.server',box).forEach(function(n){cards[n.getAttribute('data-s')]={n:n,note:$('h3 span',n),btn:$('button',n)};});
+  function reset(at){s.w=s.r=at;s.at=null;s.end=0;s.hold=0;s.wait=0;s.moved=null;}
+  function other(k){return k==='A'?'B':'A';}
+  function paint(){
+    fill($('.tape',box),s.w);setText($('#sw-w'),s.w+' tokens');
+    reply($('.txt',box),s.r,s.at!=null?{at:s.at,end:s.end}:null);
+    ['A','B'].forEach(function(k){var c=cards[k],up=s.up[k],me=s.on===k;
+      c.n.className='server'+(up?me?' serving':'':' dead');
+      setText(c.note,!up?'Down':me?'Serving the reader':'Ready');
+      setText(c.btn,(up?'Kill server ':'Restart server ')+k);});
+    setText($('#sw-status'),!s.up.A&&!s.up.B?'Both servers are down. The log still has every token.':
+      !s.on?'Lost its server after token '+s.r+'. Reconnecting…':
+      s.moved?'Moved to server '+s.on+' and continued at token '+(s.moved+1)+'.':'Reading from server '+s.on+'.');
+  }
+  function step(){
+    if(!s.on){s.w=Math.min(N,s.w+1);if((s.up.A||s.up.B)&&++s.wait>=8){s.on=s.up[other(s.last)]?other(s.last):s.last;s.at=s.moved=s.r;s.end=s.w;s.wait=0;if(s.r===N){s.at=null;}}}
+    else if(s.w<N||s.r<N){s.w=Math.min(N,s.w+1);s.r=Math.min(s.w,s.r+2);}
+    else if(calm)c.set(false);
+    else if(++s.hold>22)reset(0);
+    paint();
+  }
+  ['A','B'].forEach(function(k){cards[k].btn.addEventListener('click',function(){
+    if(s.up[k]){s.up[k]=false;if(s.on===k){if(s.r<4||s.r>N-8)reset(15);s.on=null;s.last=k;s.wait=0;s.at=null;s.moved=null;}}
+    else{s.up[k]=true;s.wait=Math.min(s.wait,4);}
+    c.set(true);paint();
+  });});
+  s={up:{A:true,B:true},on:'A',last:'A'};reset(calm?15:5);
+  var c=clock(box,220,step);paint();
+})();
+
+/* ---- Grace window: README sweep, real-time equivalents ---- */
+(function(){
+  var D=[[0,0,.0017],[.5,.0333,.0067],[1,.2667,.0083],[2,.5667,.0167],[5,1,.0424],[10,1,.075],[20,1,.1517]];
+  var pct=function(v){return (v===0||v===1?v*100:(v*100).toFixed(1))+'%';},secs=function(t){return t===1?'1 second':t+' seconds';};
+  var plot=$('#plot'),stops=$('#stops'),input=$('#win');
+  D.forEach(function(d,i){
+    var c=el('div','col'),a=el('i'),b=el('i');a.style.height=d[1]*100+'%';b.style.height=d[2]*100+'%';c.appendChild(a);c.appendChild(b);
+    c.addEventListener('click',function(){input.value=i;show();});plot.appendChild(c);
+    var s=el('div','',d[0]+'s');if(d[0]===5)s.appendChild(el('small','','Default'));stops.appendChild(s);
+    var tr=el('tr'),th=el('th','',secs(d[0]));th.scope='row';tr.appendChild(th);tr.appendChild(el('td','',pct(d[1])));tr.appendChild(el('td','',pct(d[2])));$('#g-table').appendChild(tr);
+  });
+  function show(){
+    var i=+input.value,d=D[i];$$('.col',plot).forEach(function(c,j){c.classList.toggle('sel',i===j);});$$('div',stops).forEach(function(c,j){c.classList.toggle('sel',i===j);});
+    $('#g-t').textContent='Wait '+secs(d[0]);if(d[0]===5)$('#g-t').appendChild(el('span','','the default'));
+    $('#g-a').textContent=pct(d[1]);$('#g-b').textContent=pct(d[2]);input.style.setProperty('--p',i/6*100+'%');
+    input.setAttribute('aria-valuetext',secs(d[0])+': '+pct(d[1])+' of retries reattached, '+pct(d[2])+' of tokens wasted');
+  }
+  input.addEventListener('input',show);show();
+})();
+
+/* ---- Lifecycle: the transitions allowed in app/generation/state.py ---- */
+(function(){
+  var S={
+    PENDING:['The request is registered. The model call has not started.',[['The model call starts','RUNNING']]],
+    RUNNING:['The producer is writing tokens and at least one reader is attached.',[['The last reader leaves','DRAINING'],['The model finishes','COMPLETED'],['Someone presses stop','STOPPED'],['The model call errors','FAILED']]],
+    DRAINING:['Nobody is reading, but the model call continues and the grace timer is running.',[['A reader comes back','RUNNING'],['The grace window ends','EXPIRED'],['The model finishes','COMPLETED'],['Someone presses stop','STOPPED'],['The model call errors','FAILED']]],
+    COMPLETED:['The model finished and the whole reply is in the log.',[]],
+    STOPPED:['Someone asked for it to stop, so there was nothing to wait for. A stop skips the grace window.',[]],
+    FAILED:['The model call hit an error. The part already written stays in the log.',[]],
+    EXPIRED:['Nobody came back within the grace window, so SPOOL cancelled the model call.',[]]
+  };
+  var map=$('#map'),about=$('#about'),now='RUNNING',nodes={};
+  var NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');map.appendChild(svg);
+  Object.keys(S).forEach(function(k){var b=el('button','node'+(S[k][1].length?'':' end'),k);b.type='button';b.addEventListener('click',function(){pick(k);});map.appendChild(b);nodes[k]=b;});
+  function draw(){
+    var W=map.clientWidth,wide=W>=600,H=wide?400:440,nw=wide?Math.min(136,W*.18):108,P,out='';
+    map.style.height=H+'px';svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    var L=nw/2+2,R=W-L;
+    P=wide?{PENDING:[L,80],RUNNING:[L+(R-L)/3,80],DRAINING:[R,80],STOPPED:[L,340],COMPLETED:[L+(R-L)/3,340],FAILED:[L+(R-L)*2/3,340],EXPIRED:[R,340]}
+      :{PENDING:[L,40],RUNNING:[L,170],DRAINING:[L,340],STOPPED:[R,60],COMPLETED:[R,170],FAILED:[R,280],EXPIRED:[R,390]};
+    function edge(a,b){
+      var p=P[a],q=P[b],h=nw/2,d,end=!S[b][1].length;
+      if(end&&wide){var y1=p[1]+24,y2=q[1]-31,m=(y1+y2)/2;d='M'+p[0]+' '+y1+'C'+p[0]+' '+m+' '+q[0]+' '+m+' '+q[0]+' '+y2;}
+      else if(end){var x1=p[0]+h,x2=q[0]-h-7,mx=(x1+x2)/2;d='M'+x1+' '+p[1]+'C'+mx+' '+p[1]+' '+mx+' '+q[1]+' '+x2+' '+q[1];}
+      else{var back=a==='DRAINING',o=a==='PENDING'?0:back?11:-11,dir=back?-1:1;
+        d=wide?'M'+(p[0]+dir*h)+' '+(p[1]+o)+'H'+(q[0]-dir*(h+7)):'M'+(p[0]+(a==='PENDING'?0:o*1.6))+' '+(p[1]+dir*24)+'V'+(q[1]-dir*31);}
+      var on=a===now;
+      return '<path class="e'+(on?' on':'')+'" d="'+d+'" marker-end="url(#'+(on?'t':'g')+')"/>';
+    }
+    var es=[];Object.keys(S).forEach(function(k){S[k][1].forEach(function(m){es.push([k,m[1]]);});});
+    es.sort(function(a,b){return (a[0]===now)-(b[0]===now);});
+    out='<defs>'+[['g','#3d5175'],['t','#35d6c4']].map(function(m){return '<marker id="'+m[0]+'" viewBox="0 0 8 8" refX="2" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="'+m[1]+'"/></marker>';}).join('')+'</defs>'+es.map(function(e){return edge(e[0],e[1]);}).join('');
+    if(wide){var mid=(P.RUNNING[0]+P.DRAINING[0])/2;out+='<text x="'+mid+'" y="56">last reader leaves</text><text x="'+mid+'" y="112">a reader comes back</text>';}
+    svg.innerHTML=out;
+    Object.keys(P).forEach(function(k){var b=nodes[k];b.style.left=P[k][0]+'px';b.style.top=P[k][1]+'px';b.style.width=nw+'px';if(!wide)b.style.fontSize='13px';else b.style.fontSize='';b.setAttribute('aria-pressed',k===now?'true':'false');});
+  }
+  function pick(k,follow){
+    now=k;about.textContent='';about.appendChild(el('h3','',k));about.appendChild(el('p','',S[k][0]));
+    var moves=S[k][1];about.appendChild(el('p','lbl',moves.length?'What happens next?':'This state is final. Nothing more is added to the log.'));
+    if(!moves.length)moves=[['Start another reply','PENDING']];
+    moves.forEach(function(m){var b=el('button','move',m[0]);b.type='button';b.appendChild(el('span','','→ '+m[1]));b.addEventListener('click',function(){pick(m[1],true);});about.appendChild(b);});
+    if(follow)$('.move',about).focus({preventScroll:true});
+    draw();
+  }
+  pick(now);new ResizeObserver(draw).observe(map);
+})();
+
+/* ---- Guarantees: docs/invariants.md ---- */
+[['I1','No gaps','Come back after any token and you get every later one, in order.','delivery'],
+ ['I2','No repeats','A reader never receives the same token twice.','delivery'],
+ ['I5','The exact reply','However many times you reconnect, the pieces add up to the full reply, byte for byte.','delivery'],
+ ['I3','One model call','At most one call runs per reply at any moment, across every server.','execution'],
+ ['I4','The end is the end','Once a reply finishes, nothing more is added to its log.','execution'],
+ ['I9','Retries join in','A duplicate request joins the live reply instead of starting another call.','execution'],
+ ['I6','No forgotten replies','With no readers, a reply is cancelled within the grace window plus one heartbeat.','cancellation'],
+ ['I7','Never cut off early','While someone is reading, only an explicit stop can cancel the reply.','cancellation'],
+ ['I8','Waste has a ceiling','After the last reader leaves, extra tokens are limited by the grace window plus one heartbeat.','cancellation']
+].forEach(function(r){
+  var li=el('li'),a=el('a');a.href='https://github.com/Raj-Purohith-Arjun/SPOOL/blob/main/docs/invariants.md#'+r[3];
+  var tag=el('span','',r[0]);tag.appendChild(el('i','',r[3][0].toUpperCase()+r[3].slice(1)));a.appendChild(tag);a.appendChild(el('h3','',r[1]));a.appendChild(document.createTextNode(r[2]));li.appendChild(a);$('#rule-list').appendChild(li);
+});
+
+/* ---- Performance: README latency table, p50 and p99 in ms ---- */
+[['1 stream',.499,1.042,'0.50','1.04'],['10 streams',2.398,6.045,'2.40','6.05'],['50 streams',11.485,25.871,'11.49','25.87']].forEach(function(r){
+  var li=el('li'),run=el('div','run'),bar=el('div','bar'),i=el('i'),v=el('div','v',r[3]+' ms');
+  bar.style.width='calc((100% - 172px)*'+(r[2]/25.871).toFixed(4)+')';i.style.width=(r[1]/r[2]*100)+'%';bar.appendChild(i);
+  v.appendChild(el('small','','p99 '+r[4]+' ms'));run.appendChild(bar);run.appendChild(v);
+  li.appendChild(el('div','lab',r[0]));li.appendChild(run);$('#cost').appendChild(li);
+});
+wind(reels.end,1,20);wind(reels.logo,.8,0);
+
+/* ---- Copy ---- */
+$('#copy').addEventListener('click',function(){
+  var b=this,pre=$('#cmds'),say=function(t){b.textContent=t;$('#copy-status').textContent=t;setTimeout(function(){b.textContent='Copy';$('#copy-status').textContent='';},2000);};
+  var pickAll=function(){var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r);say('Selected');};
+  if(!navigator.clipboard)return pickAll();
+  navigator.clipboard.writeText(pre.textContent).then(function(){say('Copied');},pickAll);
+});
+})();
+</script>
+</body>
+</html>
