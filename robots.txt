@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://raj-purohith-arjun.github.io/portfolio/sitemap.xml
