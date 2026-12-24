@@ -241,12 +241,8 @@ th{font-weight:600;color:var(--soft)}
 .adr b{display:block;font-size:19px;font-weight:650;color:var(--text)}
 .adr a:hover b{color:var(--teal)}
 
-.maker{display:flex;flex-wrap:wrap;align-items:center;gap:24px 40px;padding:clamp(80px,10vw,130px) 0 56px}
-.maker .reel{width:112px;height:112px;flex:none}
-.maker p{flex:1 1 420px;font-size:clamp(26px,3.4vw,44px);line-height:1.12;font-weight:700;font-stretch:116%;letter-spacing:-.02em}
-.maker span{display:block;color:var(--mute);font-size:.5em;font-weight:500;font-stretch:100%;letter-spacing:0;margin-bottom:6px}
-.links{display:flex;flex-wrap:wrap;gap:12px}
-footer{border-top:1px solid var(--line);padding:24px 0 40px}
+footer{margin-top:clamp(80px,10vw,140px);border-top:1px solid var(--line);padding:24px 0 40px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 40px}
 
 @media (max-width:900px){
   .intro,.grace,.life,.start-grid{grid-template-columns:minmax(0,1fr)}
@@ -254,7 +250,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px}
   .rules{grid-template-columns:repeat(2,minmax(0,1fr))}
   .rules li:last-child{grid-column:1/-1}
   .lane h2{font-size:18px}
-  nav .sec{display:none}nav .gh{margin-left:auto}
+  nav .sec{display:none}nav .brand{margin-left:auto}
   .read{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 40px;align-items:end}
   .read .t{grid-column:1/-1}
   .read .n.b{font-size:clamp(56px,7.4vw,104px);margin:0}
@@ -293,13 +289,12 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px}
 <a class="skip" href="#main">Skip to content</a>
 <header>
 <nav class="wrap" aria-label="Main">
-<a href="/portfolio/">← Raj’s portfolio</a>
+<a href="/portfolio/">← Portfolio</a>
 <a class="brand" href="#top" aria-label="SPOOL, back to top"><svg data-reel="logo"></svg>SPOOL</a>
 <a class="sec push" href="#idea">The idea</a>
 <a class="sec" href="#grace">Grace window</a>
 <a class="sec" href="#rules">Guarantees</a>
 <a class="sec" href="#start">Quickstart</a>
-<a class="gh" href="https://github.com/Raj-Purohith-Arjun/SPOOL">GitHub</a>
 </nav>
 <div id="wind"></div>
 </header>
@@ -309,7 +304,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px}
 <h1>The connection drops.<br>The answer doesn’t.</h1>
 <div class="lead">
 <p>SPOOL is a streaming gateway for AI replies. It records every token in a Redis log, so a reader who gets cut off picks up at the exact token they missed.</p>
-<a class="btn main" href="https://github.com/Raj-Purohith-Arjun/SPOOL">View SPOOL on GitHub</a>
+<a class="btn main" href="https://github.com/Raj-Purohith-Arjun/SPOOL">View on GitHub</a>
 </div>
 
 <div class="deck" id="deck" role="group" aria-label="Try it: cut the connection to two gateways">
@@ -452,13 +447,8 @@ docker compose up -d --build</pre></div>
 </div>
 </section>
 
-<section class="wrap maker">
-<svg data-reel="end"></svg>
-<p><span>Designed and built by</span>Raj Purohith Arjun</p>
-<div class="links"><a class="btn main" href="https://github.com/Raj-Purohith-Arjun/SPOOL">SPOOL on GitHub</a><a class="btn" href="/portfolio/">Raj’s portfolio</a></div>
-</section>
 </main>
-<footer><p class="wrap small">Visuals on this page are simulated in your browser. Benchmarks come from the repository.</p></footer>
+<footer><div class="wrap small"><p>Built by Raj Purohith Arjun · Apache 2.0</p><p>Visuals on this page are simulated in your browser. Benchmarks come from the repository.</p></div></footer>
 
 <script>
 (function(){
@@ -701,7 +691,7 @@ function place(h,n,text){var x=n/N*100;h.style.left=x+'%';var s=$('span',h);setT
   v.appendChild(el('small','','p99 '+r[4]+' ms'));run.appendChild(bar);run.appendChild(v);
   li.appendChild(el('div','lab',r[0]));li.appendChild(run);$('#cost').appendChild(li);
 });
-wind(reels.end,1,20);wind(reels.logo,.8,0);
+wind(reels.logo,.8,0);
 
 /* ---- Copy ---- */
 $('#copy').addEventListener('click',function(){
