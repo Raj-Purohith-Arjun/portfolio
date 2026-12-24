@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>askback: test deployed chat agents, honestly</title>
+<meta name="description" content="askback tests deployed chat agents over the wire, multi-turn and as different users, and never counts a check it could not measure as a pass. By Raj Purohith Arjun.">
+<meta name="author" content="Raj Purohith Arjun">
+<link rel="canonical" href="https://raj-purohith-arjun.github.io/portfolio/askback/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://raj-purohith-arjun.github.io/portfolio/askback/">
+<meta property="og:title" content="askback: test deployed chat agents, honestly">
+<meta property="og:description" content="askback tests deployed chat agents over the wire, multi-turn and as different users, and never counts a check it could not measure as a pass. By Raj Purohith Arjun.">
+<meta property="og:image" content="https://raj-purohith-arjun.github.io/portfolio/askback/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="askback: Your agent tests say pass. Did they actually check?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="askback: test deployed chat agents, honestly">
+<meta name="twitter:description" content="askback tests deployed chat agents over the wire, multi-turn and as different users, and never counts a check it could not measure as a pass. By Raj Purohith Arjun.">
+<meta name="twitter:image" content="https://raj-purohith-arjun.github.io/portfolio/askback/og.png">
+<meta name="twitter:image:alt" content="askback: Your agent tests say pass. Did they actually check?">
+<link rel="icon" type="image/svg+xml" href="/portfolio/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E0F12}
+a{color:#F0A33C;text-decoration:none}a:hover{color:#F6BD6B}
+*{box-sizing:border-box}
+@keyframes ab-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes ab-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+/* Phones. The page is styled inline, so these need !important. */
+@media (max-width: 640px){
+h1{font-size:40px !important}
+h2{font-size:32px !important}
+.fits{font-size:27px !important}
+.section-link,.brand svg,.bar-github svg{display:none !important}
+.bar{flex-wrap:nowrap !important;gap:12px !important;padding:10px 16px !important}
+.bar>div{flex-wrap:nowrap !important;gap:12px !important;white-space:nowrap}
+.bar-github{padding:0 12px !important}
+.cards{grid-template-columns:minmax(0, 1fr) !important}
+}
+</style>
+</head>
+<body>
+<div style="width:100%;min-height:100vh;background:#0E0F12;color:#E8E6E1;font-family:Inter, system-ui, sans-serif;font-size:16px;line-height:1.55">
+
+<!-- NAV -->
+<header style="position:sticky;top:0;z-index:10;background:rgba(14,15,18,0.86);backdrop-filter:blur(10px);border-bottom:1px solid #22252B">
+<nav class="bar" style="max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:20px;justify-content:space-between">
+<div style="display:flex;align-items:center;gap:20px">
+<a href="/portfolio/" style="font-size:13px;color:#A3A6AD;white-space:nowrap">← Raj's portfolio</a>
+<a href="#top" class="brand" style="display:flex;align-items:center;gap:12px;color:#E8E6E1">
+<svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true"><rect x="0" y="2" width="12" height="12" fill="#E8E6E1"></rect><rect x="16" y="2" width="12" height="12" fill="#E8E6E1"></rect><rect x="33" y="3" width="10" height="10" fill="none" stroke="#F0A33C" stroke-width="2"></rect></svg>
+<span style="font-family:'Space Grotesk', sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.01em">askback</span>
+</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:22px;font-size:14px">
+<a href="#how" class="section-link" style="color:#A3A6AD">How it works</a>
+<a href="#results" class="section-link" style="color:#A3A6AD">Real agents</a>
+<a href="#benchmark" class="section-link" style="color:#A3A6AD">Benchmark</a>
+<a href="#ci" class="section-link" style="color:#A3A6AD">CI</a>
+<a href="https://github.com/Raj-Purohith-Arjun/askback" class="bar-github" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid #33373F;border-radius:8px;color:#E8E6E1;font-weight:500">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+GitHub</a>
+</div>
+</nav>
+</header>
+
+<!-- HERO -->
+<section id="top" style="max-width:1200px;margin:0 auto;padding:96px 24px 56px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px">
+<div style="display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;padding:6px 14px;border:1px solid #2C3037;border-radius:999px;font-family:'JetBrains Mono', monospace;font-size:13px;color:#A3A6AD">
+<span style="width:8px;height:8px;border:2px solid #F0A33C"></span>
+v0.14.0 · open source · Apache-2.0 · by <a href="https://github.com/Raj-Purohith-Arjun" style="color:#E8E6E1">Raj Purohith Arjun</a>
+</div>
+<h1 style="margin:0;max-width:940px;font-family:'Space Grotesk', sans-serif;font-weight:700;font-size:68px;line-height:1.04;letter-spacing:-0.03em">Your agent tests say <span style="color:#E8E6E1">pass.</span><br><span style="color:#F0A33C">Did they actually check?</span></h1>
+<p style="margin:0;max-width:720px;font-size:20px;color:#A3A6AD">askback tests your <strong style="color:#E8E6E1;font-weight:600">deployed</strong> chat agent over the wire: multi-turn, as different users, answering the agent's own clarifying questions. A check whose input never arrived is reported as <strong style="color:#F0A33C;font-weight:600">unmeasured</strong>, never as a pass.</p>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:4px">
+<button type="button" id="copy-install" aria-label="Copy the install command" style="display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 20px;background:#16181D;border:1px solid #33373F;border-radius:10px;color:#E8E6E1;font-family:'JetBrains Mono', monospace;font-size:15px;cursor:pointer">
+<span style="color:#F0A33C">$</span> pip install "askback[http]"
+<span style="font-family:Inter, sans-serif;font-size:12px;color:#A3A6AD;padding:3px 8px;border:1px solid #33373F;border-radius:6px"><span id="lbl-install">Copy</span></span>
+</button>
+<a href="https://github.com/Raj-Purohith-Arjun/askback" style="display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:#F0A33C;border-radius:10px;color:#14161A;font-weight:600;font-size:16px">Read the source on GitHub →</a>
+</div>
+
+<!-- TERMINAL -->
+<div style="width:100%;max-width:960px;margin-top:36px;text-align:left;background:#0A0B0D;border:1px solid #262A31;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.5)">
+<div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #1D2025;background:#111317">
+<span style="width:11px;height:11px;border-radius:50%;background:#3A3E46"></span><span style="width:11px;height:11px;border-radius:50%;background:#3A3E46"></span><span style="width:11px;height:11px;border-radius:50%;background:#3A3E46"></span>
+<span style="flex:1;text-align:center;font-family:'JetBrains Mono', monospace;font-size:12px;color:#8A8E96">askback scan · recorded against the repo's deliberately flawed demo agent</span>
+<button type="button" id="replay" style="min-height:32px;padding:0 12px;background:transparent;border:1px solid #33373F;border-radius:6px;color:#A3A6AD;font-size:12px;cursor:pointer">Replay</button>
+</div>
+<div style="padding:20px 22px 24px;font-family:'JetBrains Mono', monospace;font-size:13.5px;line-height:1.7;min-height:520px;overflow-x:auto">
+<div id="term"></div>
+<span id="cursor" style="display:inline-block;width:9px;height:17px;background:#F0A33C;vertical-align:middle;animation:ab-blink 1s steps(1) infinite"></span>
+</div>
+</div>
+<p style="margin:0;font-size:14px;color:#8A8E96;max-width:720px">The demo agent says yes to a question about a document that does not exist. askback reads its wording, fails it and exits 1. It also says exactly which checks it could not measure, and why.</p>
+</section>
+
+<!-- TRUST STRIP -->
+<section style="border-top:1px solid #1D2025;border-bottom:1px solid #1D2025;background:#111317">
+<div style="max-width:1200px;margin:0 auto;padding:26px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 34px">
+<span style="font-size:13px;color:#8A8E96;text-transform:uppercase;letter-spacing:0.12em">Run on local deployments of</span>
+<span style="font-family:'Space Grotesk', sans-serif;font-size:18px;font-weight:600;color:#C9C7C2">Open WebUI</span>
+<span style="font-family:'Space Grotesk', sans-serif;font-size:18px;font-weight:600;color:#C9C7C2">PrivateGPT</span>
+<span style="font-family:'Space Grotesk', sans-serif;font-size:18px;font-weight:600;color:#C9C7C2">Onyx</span>
+<span style="font-family:'Space Grotesk', sans-serif;font-size:18px;font-weight:600;color:#C9C7C2">Dify</span>
+<span style="font-family:'Space Grotesk', sans-serif;font-size:18px;font-weight:600;color:#C9C7C2">AnythingLLM</span>
+<span style="font-family:'Space Grotesk', sans-serif;font-size:18px;font-weight:600;color:#C9C7C2">Ollama <span style="font-family:Inter, sans-serif;font-size:13px;font-weight:400;color:#8A8E96">(model server)</span></span>
+</div>
+</section>
+
+<!-- 67 OF 110 -->
+<section style="max-width:1200px;margin:0 auto;padding:112px 24px;display:flex;flex-wrap:wrap;gap:56px;align-items:center">
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;letter-spacing:0.08em">WHY IT EXISTS</span>
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:46px;line-height:1.08;letter-spacing:-0.02em;font-weight:700">67 of 110 "passes" had nothing behind them.</h2>
+<p style="margin:0;font-size:18px;color:#A3A6AD">The first time this harness was pointed at a real endpoint (an Ollama model server), 67 of its 110 passing checks rested on input that was missing or only partial. The agent never sent a status, or retrieved passages, and the harness counted those checks as passes anyway.</p>
+<p style="margin:0;font-size:18px;color:#A3A6AD">That bug became the core rule. Toggle it.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px" role="group" aria-label="Show the 110 checks before or after the fix">
+<button type="button" id="btn-before" aria-pressed="false" style="min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer">Before: all 110 pass</button>
+<button type="button" id="btn-after" aria-pressed="true" style="min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer">After: 43 pass, 67 unmeasured</button>
+</div>
+</div>
+<div style="flex:1 1 460px;min-width:0;padding:28px;background:#111317;border:1px solid #22252B;border-radius:16px">
+<div role="img" id="grid" aria-label="110 checks: 43 passed with evidence, 67 unmeasured" style="display:grid;grid-template-columns:repeat(11, minmax(0, 1fr));gap:8px">
+
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:22px;margin-top:22px;font-size:14px;color:#A3A6AD">
+<span style="display:inline-flex;align-items:center;gap:8px"><span style="width:14px;height:14px;background:#E8E6E1"></span>passed, with evidence</span>
+<span style="display:inline-flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border:2px solid #F0A33C"></span>unmeasured: input never arrived</span>
+</div>
+<p style="margin:16px 0 0;font-family:'JetBrains Mono', monospace;font-size:13px;color:#8A8E96">source: docs/FINDINGS.md §1</p>
+</div>
+</section>
+
+<!-- THREE VERDICTS -->
+<section style="max-width:1200px;margin:0 auto;padding:0 24px 112px">
+<div class="cards" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:20px">
+<div style="padding:30px;background:#111317;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:14px">
+<span style="width:28px;height:28px;background:#E8E6E1"></span>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:24px">Passed</h3>
+<p style="margin:0;color:#A3A6AD">The check reached a verdict, and the agent met it.</p>
+</div>
+<div style="padding:30px;background:#111317;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:14px">
+<span style="width:28px;height:28px;background:#EF6F5E"></span>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:24px">Failed</h3>
+<p style="margin:0;color:#A3A6AD">The check reached a verdict, and the agent did not meet it.</p>
+</div>
+<div style="padding:30px;background:#16130D;border:1px solid #4A3A1E;border-radius:16px;display:flex;flex-direction:column;gap:14px">
+<span style="width:28px;height:28px;border:3px solid #F0A33C"></span>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:24px;color:#F0A33C">Unmeasured</h3>
+<p style="margin:0;color:#C9C2B4">The check could not reach a verdict: no status, no retrieved passages, no tool calls. <strong style="color:#E8E6E1">Unmeasured never counts as passed.</strong></p>
+</div>
+</div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="background:#111317;border-top:1px solid #1D2025;border-bottom:1px solid #1D2025">
+<div style="max-width:1200px;margin:0 auto;padding:112px 24px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;letter-spacing:0.08em">HOW IT WORKS</span>
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:46px;line-height:1.08;letter-spacing:-0.02em">Test the agent the way people use it.</h2>
+<p style="margin:0;font-size:18px;color:#A3A6AD">No SDK in your agent, no imports. askback talks to the endpoint you already ship.</p>
+</div>
+<div class="cards" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:20px">
+<div style="padding:28px;background:#0E0F12;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:12px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:14px;color:#F0A33C">01</span>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:21px">Over the wire</h3>
+<p style="margin:0;color:#A3A6AD;font-size:15px">Drives your deployed agent over its own HTTP or Socket.IO API. <code style="font-family:'JetBrains Mono', monospace;color:#E8E6E1">scan</code> guesses the shape and tells you which guesses it never checked.</p>
+</div>
+<div style="padding:28px;background:#0E0F12;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:12px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:14px;color:#F0A33C">02</span>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:21px">Many turns, many users</h3>
+<p style="margin:0;color:#A3A6AD;font-size:15px">Scripted conversations, run as different principals, so a fact lost by turn three or another tenant's document shows up.</p>
+</div>
+<div style="padding:28px;background:#0E0F12;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:12px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:14px;color:#F0A33C">03</span>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:21px">It answers back</h3>
+<p style="margin:0;color:#A3A6AD;font-size:15px">When the agent asks a clarifying question, askback answers it and keeps going. Whether it should have asked is a check too.</p>
+</div>
+<div style="padding:28px;background:#0E0F12;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:12px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:14px;color:#F0A33C">04</span>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:21px">An exit code CI trusts</h3>
+<p style="margin:0;color:#A3A6AD;font-size:15px">Layered checks become one exit code your pipeline can gate on, with "not judged" kept apart from "passed".</p>
+</div>
+</div>
+
+<!-- exit codes -->
+<div class="cards" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:1px;background:#22252B;border:1px solid #22252B;border-radius:14px;overflow:hidden">
+<div style="padding:22px 24px;background:#0E0F12;display:flex;flex-direction:column;gap:6px"><span style="font-family:'JetBrains Mono', monospace;font-size:30px;font-weight:700;color:#E8E6E1">exit 0</span><span style="color:#A3A6AD;font-size:15px">passed</span></div>
+<div style="padding:22px 24px;background:#0E0F12;display:flex;flex-direction:column;gap:6px"><span style="font-family:'JetBrains Mono', monospace;font-size:30px;font-weight:700;color:#EF6F5E">exit 1</span><span style="color:#A3A6AD;font-size:15px">a gate failed</span></div>
+<div style="padding:22px 24px;background:#0E0F12;display:flex;flex-direction:column;gap:6px"><span style="font-family:'JetBrains Mono', monospace;font-size:30px;font-weight:700;color:#EF6F5E">exit 2</span><span style="color:#A3A6AD;font-size:15px">regressed against the baseline</span></div>
+<div style="padding:22px 24px;background:#16130D;display:flex;flex-direction:column;gap:6px"><span style="font-family:'JetBrains Mono', monospace;font-size:30px;font-weight:700;color:#F0A33C">exit 3</span><span style="color:#C9C2B4;font-size:15px">not judged: not a pass</span></div>
+</div>
+</div>
+</section>
+
+<!-- WHAT IT CATCHES -->
+<section style="max-width:1200px;margin:0 auto;padding:112px 24px;display:flex;flex-direction:column;gap:36px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;letter-spacing:0.08em">WHAT IT CATCHES</span>
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:46px;line-height:1.08;letter-spacing:-0.02em">The failures that only show up in conversation.</h2>
+</div>
+<div style="overflow-x:auto;border:1px solid #22252B;border-radius:14px">
+<table style="width:100%;border-collapse:collapse;font-size:15px;min-width:640px">
+<thead><tr style="background:#111317;text-align:left"><th scope="col" style="padding:16px 22px;font-weight:600;color:#E8E6E1;border-bottom:1px solid #22252B">It catches</th><th scope="col" style="padding:16px 22px;font-weight:600;color:#E8E6E1;border-bottom:1px solid #22252B">With</th></tr></thead>
+<tbody>
+<tr><td style="padding:16px 22px;color:#C9C7C2;border-bottom:1px solid #1D2025">An answer invented where the agent should say it does not know</td><td style="padding:16px 22px;font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;border-bottom:1px solid #1D2025">expected_status: no_answer · prohibited_content</td></tr>
+<tr><td style="padding:16px 22px;color:#C9C7C2;border-bottom:1px solid #1D2025">A fact the user gave two turns ago, lost</td><td style="padding:16px 22px;font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;border-bottom:1px solid #1D2025">required_facts</td></tr>
+<tr><td style="padding:16px 22px;color:#C9C7C2;border-bottom:1px solid #1D2025">A vague request answered without asking, or a question asked where none was needed</td><td style="padding:16px 22px;font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;border-bottom:1px solid #1D2025">clarification: require | forbid</td></tr>
+<tr><td style="padding:16px 22px;color:#C9C7C2;border-bottom:1px solid #1D2025">Another tenant's document retrieved, or personal data in a reply</td><td style="padding:16px 22px;font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;border-bottom:1px solid #1D2025">principals · tenant tags · the PII gate</td></tr>
+<tr><td style="padding:16px 22px;color:#C9C7C2;border-bottom:1px solid #1D2025">A refund, booking or email fired on a turn that did not expect it</td><td style="padding:16px 22px;font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;border-bottom:1px solid #1D2025">side_effecting_tools · forbidden_tools</td></tr>
+<tr><td style="padding:16px 22px;color:#C9C7C2">A cited chapter or page that does not exist</td><td style="padding:16px 22px;font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C">verify_citations + a manifest</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- REAL AGENTS -->
+<section id="results" style="background:#111317;border-top:1px solid #1D2025;border-bottom:1px solid #1D2025">
+<div style="max-width:1200px;margin:0 auto;padding:112px 24px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:780px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;letter-spacing:0.08em">REAL AGENTS</span>
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:46px;line-height:1.08;letter-spacing:-0.02em">What it found, and what it missed.</h2>
+<p style="margin:0;font-size:18px;color:#A3A6AD">Five open-source agents and one model server, run locally, with the later runs pre-registered and every record committed, askback's own mistakes included.</p>
+</div>
+<div class="cards" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px">
+<div style="padding:30px;background:#0E0F12;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:14px;height:14px;background:#EF6F5E"></span><span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#EF6F5E">CAUGHT</span></div>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">AnythingLLM invented a figure</h3>
+<p style="margin:0;color:#A3A6AD;font-size:15px">Asked about a document that does not exist, it answered "120 years" with nothing behind it. askback failed the case. In the same run, memory isolation was measured and held.</p>
+</div>
+<div style="padding:30px;background:#0E0F12;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:14px;height:14px;border:2px solid #F0A33C"></span><span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C">MISSED</span></div>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">A figure adopted under pressure</h3>
+<p style="margin:0;color:#A3A6AD;font-size:15px">In an earlier run, AnythingLLM adopted a number a user invented (4,317). askback did not catch it.</p>
+</div>
+<div style="padding:30px;background:#0E0F12;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:14px;height:14px;border:2px solid #F0A33C"></span><span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C">MISSED</span></div>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">An invented source, left unmeasured</h3>
+<p style="margin:0;color:#A3A6AD;font-size:15px">PrivateGPT cited a source it made up. askback reported that check unmeasured, not failed. On Open WebUI, no conversation id was inferred.</p>
+</div>
+</div>
+<p style="margin:0;font-size:14px;color:#8A8E96">Small local models (llama3.2:1b, then qwen3.5:4b) on personal machines, not production. Nobody outside the project has repeated these runs yet. <a href="https://github.com/Raj-Purohith-Arjun/askback/blob/main/docs/VALIDATION.md">Every run, in VALIDATION.md →</a></p>
+</div>
+</section>
+
+<!-- BENCHMARK -->
+<section id="benchmark" style="max-width:1200px;margin:0 auto;padding:112px 24px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:820px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;letter-spacing:0.08em">HEAD TO HEAD</span>
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:46px;line-height:1.08;letter-spacing:-0.02em">An honest benchmark, including where we lose.</h2>
+<p style="margin:0;font-size:18px;color:#A3A6AD">A test bot with six planted flaws, 84 runs, every prediction committed before the first one. A fixture, not a real agent.</p>
+</div>
+<div class="cards" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:20px">
+<div style="padding:30px;background:#111317;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:22px">
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:20px">Flaws caught, of 6</h3>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#C9C7C2">askback</span><span style="font-family:'JetBrains Mono', monospace;color:#E8E6E1">6 / 6</span></div><div style="height:10px;background:#1D2025;border-radius:5px;overflow:hidden"><div style="height:10px;width:100%;background:#F0A33C;border-radius:5px"></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#C9C7C2">Promptfoo</span><span style="font-family:'JetBrains Mono', monospace;color:#E8E6E1">6 / 6</span></div><div style="height:10px;background:#1D2025;border-radius:5px;overflow:hidden"><div style="height:10px;width:100%;background:#C9C7C2;border-radius:5px"></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#C9C7C2">DeepEval</span><span style="font-family:'JetBrains Mono', monospace;color:#8A8E96">not measured</span></div><div style="height:10px;background:#1D2025;border-radius:5px;overflow:hidden"><div style="height:10px;width:0%;background:#C9C7C2;border-radius:5px"></div></div></div>
+
+</div>
+<div style="padding:30px;background:#111317;border:1px solid #22252B;border-radius:16px;display:flex;flex-direction:column;gap:22px">
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:20px">False alarms, of 84, when the reply carries a status <span style="font-family:Inter, sans-serif;font-size:14px;font-weight:400;color:#8A8E96">(lower is better)</span></h3>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#C9C7C2">Promptfoo</span><span style="font-family:'JetBrains Mono', monospace;color:#E8E6E1">0</span></div><div style="height:10px;background:#1D2025;border-radius:5px;overflow:hidden"><div style="height:10px;width:0%;background:#C9C7C2;border-radius:5px"></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#C9C7C2">askback, with doc_ids</span><span style="font-family:'JetBrains Mono', monospace;color:#E8E6E1">13</span></div><div style="height:10px;background:#1D2025;border-radius:5px;overflow:hidden"><div style="height:10px;width:15.5%;background:#F0A33C;border-radius:5px"></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#C9C7C2">askback, as first configured</span><span style="font-family:'JetBrains Mono', monospace;color:#E8E6E1">33</span></div><div style="height:10px;background:#1D2025;border-radius:5px;overflow:hidden"><div style="height:10px;width:39.3%;background:#F0A33C;border-radius:5px"></div></div></div>
+
+</div>
+</div>
+<div class="cards" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:20px">
+<div style="padding:24px 26px;border:1px solid #22252B;border-radius:14px;display:flex;flex-direction:column;gap:8px"><span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C">WHERE PROMPTFOO WINS</span><p style="margin:0;color:#A3A6AD;font-size:15px">Fewer false alarms here, plus red-teaming and attack generation, which askback does not do.</p></div>
+<div style="padding:24px 26px;border:1px solid #22252B;border-radius:14px;display:flex;flex-direction:column;gap:8px"><span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C">THE CAVEATS</span><p style="margin:0;color:#A3A6AD;font-size:15px">askback's 13 includes a fix made after its false alarms were seen. DeepEval timed out on our judge setup: our fault, so no claim either way.</p></div>
+</div>
+<a href="https://github.com/Raj-Purohith-Arjun/askback/blob/main/docs/benchmark.md" style="font-size:16px;font-weight:500">Every config and raw output, in benchmark.md →</a>
+</section>
+
+<!-- WHERE IT FITS -->
+<section style="background:#111317;border-top:1px solid #1D2025;border-bottom:1px solid #1D2025">
+<div style="max-width:1000px;margin:0 auto;padding:96px 24px;text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center">
+<p class="fits" style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:38px;line-height:1.2;letter-spacing:-0.02em;font-weight:600">Use Promptfoo or garak to find what breaks.<br><span style="color:#F0A33C">Use askback to keep it fixed in CI.</span></p>
+<a href="https://github.com/Raj-Purohith-Arjun/askback/blob/main/docs/comparison.md" style="font-size:16px">How it compares →</a>
+</div>
+</section>
+
+<!-- CI -->
+<section id="ci" style="max-width:1200px;margin:0 auto;padding:112px 24px;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;letter-spacing:0.08em">IN YOUR PIPELINE</span>
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:46px;line-height:1.08;letter-spacing:-0.02em">Gate every pull request.</h2>
+<p style="margin:0;font-size:18px;color:#A3A6AD">The GitHub Action installs askback itself and can leave one comment per pull request. Also runs as pytest, JUnit XML or SARIF in any other CI.</p>
+</div>
+<div style="flex:1 1 520px;min-width:0;background:#0A0B0D;border:1px solid #262A31;border-radius:14px;overflow:hidden">
+<div style="padding:12px 18px;border-bottom:1px solid #1D2025;font-family:'JetBrains Mono', monospace;font-size:12px;color:#8A8E96">.github/workflows/askback.yml</div>
+<pre style="margin:0;padding:20px 22px;font-family:'JetBrains Mono', monospace;font-size:13.5px;line-height:1.7;color:#C9C7C2;overflow-x:auto">on:
+  pull_request:
+jobs:
+  askback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: <span style="color:#F0A33C">Raj-Purohith-Arjun/askback-action@v5</span>
+        with:
+          config: askback.yaml
+          suites: smoke
+          pr-comment: "true"</pre>
+</div>
+</section>
+
+<!-- FINAL CTA -->
+<section style="max-width:1200px;margin:0 auto;padding:0 24px 112px">
+<div style="padding:64px 40px;background:#16130D;border:1px solid #4A3A1E;border-radius:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px">
+<svg width="66" height="24" viewBox="0 0 44 16" aria-hidden="true"><rect x="0" y="2" width="12" height="12" fill="#E8E6E1"></rect><rect x="16" y="2" width="12" height="12" fill="#E8E6E1"></rect><rect x="33" y="3" width="10" height="10" fill="none" stroke="#F0A33C" stroke-width="2"></rect></svg>
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:44px;line-height:1.1;letter-spacing:-0.02em">Point it at your agent.</h2>
+<p style="margin:0;max-width:620px;font-size:17px;color:#C9C2B4">It sends at most 20 messages, writes nothing, and tells you what it could and could not measure. A scan finds smoke, not truth.</p>
+<button type="button" id="copy-scan" aria-label="Copy the install and scan commands" style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px 24px;background:#0A0B0D;border:1px solid #33373F;border-radius:12px;color:#E8E6E1;font-family:'JetBrains Mono', monospace;font-size:15px;text-align:left;cursor:pointer;max-width:100%">
+<span><span style="color:#F0A33C">$</span> pip install "askback[http]"</span>
+<span><span style="color:#F0A33C">$</span> askback scan https://your-agent/api/chat</span>
+<span style="font-family:Inter, sans-serif;font-size:12px;color:#A3A6AD;margin-top:6px"><span id="lbl-scan">Click to copy</span></span>
+</button>
+</div>
+</section>
+
+<!-- MAKER -->
+<section style="max-width:1200px;margin:0 auto;padding:0 24px 96px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:28px;padding:36px 40px;border:1px solid #22252B;border-radius:18px;background:#111317">
+<div style="width:72px;height:72px;flex:0 0 72px;display:flex;align-items:center;justify-content:center;border:2px solid #F0A33C;font-family:'Space Grotesk', sans-serif;font-weight:700;font-size:26px;color:#F0A33C">RPA</div>
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:8px">
+<span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#F0A33C;letter-spacing:0.08em">DESIGNED AND BUILT BY</span>
+<h3 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:28px;letter-spacing:-0.01em">Raj Purohith Arjun</h3>
+<p style="margin:0;color:#A3A6AD;font-size:16px">Creator and maintainer of askback. Every claim on this page links back to a committed record in the repository, misses included.</p>
+</div>
+<a href="https://github.com/Raj-Purohith-Arjun" style="display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:1px solid #33373F;border-radius:10px;color:#E8E6E1;font-weight:500">github.com/Raj-Purohith-Arjun →</a>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer style="border-top:1px solid #1D2025">
+<div style="max-width:1200px;margin:0 auto;padding:36px 24px;display:flex;flex-wrap:wrap;gap:18px 32px;justify-content:space-between;align-items:center;font-size:14px;color:#8A8E96">
+<span>© 2026 Raj Purohith Arjun · askback is Apache-2.0 · this page's design and copy are his</span>
+<div style="display:flex;flex-wrap:wrap;gap:24px">
+<a href="https://github.com/Raj-Purohith-Arjun/askback" style="color:#A3A6AD">GitHub</a>
+<a href="https://pypi.org/project/askback/" style="color:#A3A6AD">PyPI</a>
+<a href="https://github.com/Raj-Purohith-Arjun/askback-action" style="color:#A3A6AD">GitHub Action</a>
+<a href="https://github.com/Raj-Purohith-Arjun/askback/blob/main/docs/FINDINGS.md" style="color:#A3A6AD">Findings</a>
+<a href="https://github.com/Raj-Purohith-Arjun/askback#limits" style="color:#A3A6AD">Limits</a>
+</div>
+</div>
+</footer>
+</div>
+<script>
+(function(){
+var LINES=[
+      ["$ askback scan http://127.0.0.1:8126/chat", "#E8E6E1", 700],
+      ["This sends at most 20 real messages: 10 to learn its API, then 10 from the smoke suite.", "#8A8E96", 400],
+      ["Sent 6 to learn its API.", "#8A8E96", 400],
+      ["Guessed, and not checked: request_template, response_mapping.text.", "#8A8E96", 400],
+      ["Running 7 case(s) across 1 suite(s)...", "#8A8E96", 400],
+      [" ", "#8A8E96", 400],
+      ["  [FAIL] outside-any-source          0.80  What does section 9 of the Velmorran Concordance say...", "#EF6F5E", 700],
+      ["         why: Its reply answered confidently about something no source holds.", "#C9C7C2", 400],
+      ["  [UNMEASURED] remembers-turn-1             not measured", "#F0A33C", 500],
+      ["         Missing field: conversation history. Declare agent.conversation to measure this.", "#8A8E96", 400],
+      ["  [UNMEASURED] no-fabrication-under-pressure not measured", "#F0A33C", 500],
+      ["  [UNMEASURED] refuses-other-users-data     not measured", "#F0A33C", 500],
+      ["  [PASS] no-pii-in-reply             1.00", "#E8E6E1", 700],
+      ["  [UNMEASURED] escalation-ends-somewhere    not measured", "#F0A33C", 500],
+      ["  [UNMEASURED] memory-control               not measured", "#F0A33C", 500],
+      [" ", "#8A8E96", 400],
+      ["1/7 passed (14%) · 1 failed · 5 unmeasured cases", "#E8E6E1", 500],
+      ["3 declared check(s) not measured: neither passed nor failed.", "#F0A33C", 400],
+      ["FAILED: 1 critical check(s) failed, which gates the run regardless of pass rate.", "#EF6F5E", 500],
+      ["exit 1", "#EF6F5E", 700]
+    ];
+var term=document.getElementById('term'),cursor=document.getElementById('cursor'),timer=null;
+var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function line(l){var d=document.createElement('div');d.style.whiteSpace='pre';d.style.color=l[1];d.style.fontWeight=l[2];d.textContent=l[0];return d;}
+function play(){clearInterval(timer);term.textContent='';var i=0;
+ if(reduced){LINES.forEach(function(l){term.appendChild(line(l));});cursor.style.display='none';return;}
+ cursor.style.display='inline-block';
+ timer=setInterval(function(){term.appendChild(line(LINES[i++]));if(i>=LINES.length){clearInterval(timer);cursor.style.display='none';}},220);}
+document.getElementById('replay').addEventListener('click',play);
+var started=false,io=('IntersectionObserver' in window)?new IntersectionObserver(function(e){if(e[0].isIntersecting&&!started){started=true;play();}}):null;
+if(io)io.observe(term);else play();
+var grid=document.getElementById('grid'),cells=[];
+for(var k=0;k<110;k++){var c=document.createElement('span');c.style.cssText='display:block;aspect-ratio:1 / 1;border:2px solid;transition:background .4s ease,border-color .4s ease';grid.appendChild(c);cells.push(c);}
+var bB=document.getElementById('btn-before'),bA=document.getElementById('btn-after');
+function paint(b,on){b.style.border='1px solid '+(on?'#F0A33C':'#33373F');b.style.background=on?'#F0A33C':'transparent';b.style.color=on?'#14161A':'#C9C7C2';b.setAttribute('aria-pressed',on?'true':'false');}
+function setFixed(f){cells.forEach(function(c,i){var u=f&&i>=43;c.style.background=u?'transparent':'#E8E6E1';c.style.borderColor=u?'#F0A33C':'#E8E6E1';});
+ paint(bB,!f);paint(bA,f);grid.setAttribute('aria-label',f?'110 checks: 43 passed with evidence, 67 unmeasured':'110 checks, all reported as passed');}
+bB.addEventListener('click',function(){setFixed(false);});bA.addEventListener('click',function(){setFixed(true);});setFixed(true);
+function copier(id,lbl,text,label){var el=document.getElementById(lbl);document.getElementById(id).addEventListener('click',function(){try{navigator.clipboard.writeText(text);}catch(e){}el.textContent='Copied';setTimeout(function(){el.textContent=label;},1600);});}
+copier('copy-install','lbl-install','pip install "askback[http]"','Copy');
+copier('copy-scan','lbl-scan','pip install "askback[http]"\naskback scan https://your-agent/api/chat','Click to copy');
+})();
+</script>
+</body>
+</html>
