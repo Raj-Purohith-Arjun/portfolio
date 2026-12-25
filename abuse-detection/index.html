@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abuse Detection: twelve reviews, one person</title>
+<meta name="description" content="Follow the clues and find the fake accounts. A detector that links accounts sharing phones, networks and timing, measured on synthetic data. By Raj Purohith Arjun.">
+<meta name="author" content="Raj Purohith Arjun">
+<meta name="theme-color" content="#d3dfde">
+<link rel="canonical" href="https://raj-purohith-arjun.github.io/portfolio/abuse-detection/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://raj-purohith-arjun.github.io/portfolio/abuse-detection/">
+<meta property="og:title" content="Twelve people love this blender. They’re all the same person.">
+<meta property="og:description" content="Follow the clues and find the fake accounts. A detector that links accounts sharing phones, networks and timing, measured on synthetic data. By Raj Purohith Arjun.">
+<meta property="og:image" content="https://raj-purohith-arjun.github.io/portfolio/abuse-detection/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An evidence board. Headline: Twelve people love this blender. They’re all the same person. Twelve portrait cards are linked by red string.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Twelve people love this blender. They’re all the same person.">
+<meta name="twitter:description" content="Follow the clues and find the fake accounts. A detector that links accounts sharing phones, networks and timing, measured on synthetic data. By Raj Purohith Arjun.">
+<meta name="twitter:image" content="https://raj-purohith-arjun.github.io/portfolio/abuse-detection/og.png">
+<meta name="twitter:image:alt" content="An evidence board. Headline: Twelve people love this blender. They’re all the same person. Twelve portrait cards are linked by red string.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='23' rx='2' fill='%23fffefa' stroke='%231d2427' stroke-width='2'/%3E%3Cpath d='M16 9L9 22L24 22Z' fill='none' stroke='%23b5121f' stroke-width='2'/%3E%3Cg fill='%23b5121f'%3E%3Ccircle cx='16' cy='8' r='5'/%3E%3Ccircle cx='9' cy='22' r='3.4'/%3E%3Ccircle cx='24' cy='22' r='3.4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="league-gothic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"League Gothic";src:url(league-gothic.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Newsreader;src:url(newsreader.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(courier-prime-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(courier-prime-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Covered By Your Grace";src:url(covered-by-your-grace.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{
+  --wall:#d3dfde;--paper:#fffefa;--news:#f1f0ea;--manila:#eccf8e;--manila-2:#dfbd74;--cork:#dcb988;
+  --ink:#1d2427;--soft:#475256;--rule:#c4cac8;--red:#b5121f;--blue:#1f418c;
+  --head:"League Gothic","Oswald","Arial Narrow",Impact,sans-serif;--text:Newsreader,Georgia,serif;
+  --type:"Courier Prime","Courier New",monospace;--hand:"Covered By Your Grace","Bradley Hand",cursive;
+  --lift:0 1px 1px rgba(35,45,50,.16),2px 5px 9px rgba(35,45,50,.16),5px 14px 26px rgba(35,45,50,.1);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .12 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--grain) var(--wall);color:var(--ink);font:400 19px/1.5 var(--text);overflow-x:clip}
+h1,h2,h3,p,dl,dd,ol,ul,pre,figure,fieldset{margin:0}
+ol,ul,fieldset{padding:0;list-style:none;border:0;min-width:0}
+h1,h2,h3{font-family:var(--head);font-weight:400;letter-spacing:.002em}
+.headline{font-size:clamp(56px,10.2vw,146px);line-height:.9;text-wrap:wrap}
+h2{font-size:clamp(50px,6.4vw,92px);line-height:.92;text-wrap:balance}
+h3{font-size:clamp(29px,2.7vw,38px);line-height:1.02;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{position:relative;z-index:1;width:min(1320px,100% - 64px);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-70px;z-index:30;background:var(--ink);color:#fff;padding:10px 16px}
+.skip:focus{top:10px}
+.type{font-family:var(--type);font-size:15px;line-height:1.4}
+.hand{font-family:var(--hand);font-size:29px;line-height:1.05;color:var(--blue)}
+.red{color:var(--red)}
+.paper{position:relative;background:var(--grain) var(--paper);box-shadow:var(--lift)}
+.pin{position:absolute;z-index:4;left:50%;top:-7px;width:17px;height:17px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ff9a94 0 9%,#d8232f 28%,#9d0f1b 78%);box-shadow:3px 6px 4px rgba(35,30,25,.32)}
+.pin.b{background:radial-gradient(circle at 34% 30%,#a9c5ff 0 9%,#2f5fbe 28%,#1b3a80 78%)}
+.tape{position:absolute;z-index:3;top:-13px;left:50%;width:104px;height:27px;margin-left:-52px;transform:rotate(-2deg);background:linear-gradient(90deg,rgba(255,255,255,.25),transparent 8% 92%,rgba(255,255,255,.25)),rgba(233,220,165,.78);box-shadow:0 1px 2px rgba(40,40,30,.16)}
+.stamp{display:inline-block;padding:5px 11px 3px;border:3px double var(--red);color:var(--red);font:700 17px/1.2 var(--type);letter-spacing:.04em;transform:rotate(-3deg)}
+
+/* Daylight falling through a window */
+.sun{position:absolute;inset:-190px 0 auto;height:1000px;overflow:hidden;pointer-events:none}
+.light{position:absolute;z-index:0;top:-40px;right:4%;width:min(820px,80vw);height:900px;pointer-events:none;transform:skew(-20deg,7deg);display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;opacity:.55;filter:blur(3px);-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+.light i{background:#f5fbfa}
+#thread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+main{position:relative}
+path.s{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round}
+path.sh{fill:none;stroke:rgba(40,25,15,.24);stroke-width:2.6;stroke-linecap:round}
+
+header{position:relative;z-index:2}
+header .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0 24px;min-height:88px;padding-top:6px}
+header .gh{justify-self:end;white-space:nowrap}header a[href="/portfolio/"]{justify-self:start}
+.name{text-align:center}
+.name h1{font-size:36px;line-height:1}
+.name p{font-size:18px;line-height:1.35;margin-top:3px}
+.jump{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.25em}
+header a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.25em;text-decoration-thickness:1px}
+header .gh{padding:0 18px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700}
+header .gh:hover{background:var(--red)}
+
+/* 1. The case */
+.case{padding-top:4px}
+.headline span{display:block}
+.scene{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:0 44px;align-items:start;margin-top:28px}
+.photo{padding:12px 12px 14px;transform:rotate(-2deg)}
+.photo svg{display:block;width:100%;height:auto}
+.photo figcaption{margin-top:10px;text-align:center}
+.scene .lede{margin-top:26px;font-size:20px;line-height:1.42}
+.reviews{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px}
+.review{padding:17px 14px 13px;transform:rotate(var(--r))}
+.review .who{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 11px;align-items:center}
+.review .who svg.face{width:44px;height:44px;grid-row:1/3}
+.review b{font:700 16px/1.2 var(--type)}
+.stars{display:block;width:84px;height:16px}
+.review p{margin-top:9px;font-size:17px;line-height:1.3}
+.face{display:block}
+.tagline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px 28px;margin-top:26px}
+
+section.s{padding-top:clamp(92px,10vw,150px)}
+
+/* 2. Why it matters */
+.torn{position:relative;filter:drop-shadow(0 1px 1px rgba(35,45,50,.2)) drop-shadow(4px 11px 13px rgba(35,45,50,.17));transform:rotate(-.6deg)}
+.press{position:relative;background:var(--grain) var(--news);padding:clamp(34px,4.4vw,62px) clamp(22px,4.6vw,66px) clamp(44px,5vw,70px)}
+.press h2{padding-bottom:20px;border-bottom:4px double var(--ink);font-size:clamp(58px,9.4vw,136px)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px}
+.cols article{padding:0 30px;border-left:1px solid #9fa5a3}
+.cols article:first-child{padding-left:0;border:0}.cols article:last-child{padding-right:0}
+.cols svg{display:block;width:100%;height:150px;margin-bottom:18px;background:#e2e2da}
+.cols p{margin-top:9px}
+
+/* 3. The board */
+.lead{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:14px 60px;align-items:end;margin-bottom:32px}
+.desk{display:grid;grid-template-columns:300px minmax(0,1fr);gap:36px;align-items:stretch}
+.clues{display:flex;flex-direction:column;gap:14px}
+.clues fieldset{display:grid;gap:14px}
+.clue{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:0 14px;width:100%;min-height:88px;padding:10px 14px 10px 40px;border:0;text-align:left;background:var(--grain) var(--manila);clip-path:polygon(22px 0,100% 0,100% 100%,22px 100%,0 74%,0 26%);transition:background-color .2s}
+.clue::before{content:"";position:absolute;left:14px;top:50%;width:13px;height:13px;margin-top:-6px;border-radius:50%;background:var(--wall);box-shadow:0 0 0 3px #c79c4e}
+.clue svg{width:58px;height:58px}
+.clue b{display:block;font:400 30px/1 var(--head)}
+.clue small{display:block;font:400 15px/1.3 var(--type);margin-top:2px}
+.clue:hover{background-color:#f6dda2}
+.clue[aria-pressed=true]{background-color:var(--paper)}
+.clue[aria-pressed=true] small{color:var(--red);font-weight:700}
+.clue:focus-visible{outline-offset:-5px}
+.notes{flex:1;padding:22px 20px 18px;background:repeating-linear-gradient(transparent 0 27px,#cfdbe6 27px 28px) 0 16px var(--paper);min-height:270px;display:flex;flex-direction:column}
+.notes p{font-size:19px;line-height:28px}
+.notes button{align-self:flex-start;margin-top:auto;min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:.25em}
+.board{position:relative;padding:34px 30px 34px;background:var(--grain) var(--cork);border:13px solid #f4f5f2;box-shadow:inset 3px 5px 10px rgba(70,45,15,.34),0 0 0 1px #bcc7c5,var(--lift)}
+.board>svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.board .strings g path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .55s calc(var(--i)*55ms) ease-out,opacity .05s calc(var(--i)*55ms)}
+.board .strings g.on path{stroke-dashoffset:0;opacity:1}
+.board .strings .fam path.s{transition:stroke .3s,stroke-dashoffset .55s calc(var(--i)*55ms) ease-out,opacity .05s}
+.board .strings.solved .fam path.s{stroke:var(--blue)}
+#people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 30px}
+.person{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 12px;padding:14px 10px 10px;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.person .pin{left:14px}
+.person .face{width:72px;height:72px;grid-row:1/3}
+.person b{font:700 16px/1.15 var(--type)}
+.person ul{font:400 14px/1.3 var(--type);color:#626c70}
+.person li{white-space:nowrap}
+.person li.k{color:var(--ink);font-weight:700}
+.person li.k.r{color:var(--red)}
+.cleared{position:absolute;z-index:5;right:17%;bottom:23%;padding:8px 16px 5px;background:rgba(255,254,250,.94);border-color:var(--blue);color:var(--blue);font-size:27px;transform:rotate(-7deg) scale(1.5);opacity:0;visibility:hidden}
+.solved~.cleared{opacity:1;visibility:visible;transform:rotate(-7deg);transition:transform .22s .9s ease-in,opacity .1s .9s}
+.lesson{max-width:820px;margin:30px 0 0 336px}
+
+/* 4. The verdict */
+.sheets{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.sheet{padding:44px clamp(20px,3vw,46px) 32px}
+.sheet .type.top{padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.sheet h3{margin:20px 0 22px;font-size:clamp(33px,3.5vw,50px);line-height:1.12}
+.sheet h3 em{font-style:normal;font-size:1.35em;line-height:.7}
+.crowd{display:block;width:100%;max-width:470px;height:auto}
+.key{display:flex;flex-wrap:wrap;gap:2px 24px;margin-top:12px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key svg{width:15px;height:20px}
+.exact{margin-top:20px;border-top:1px solid var(--rule)}
+.exact div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;padding:11px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.exact dd{font:700 19px/1.3 var(--type);text-align:right}
+.exact small{display:block;font:400 14px/1.35 var(--type);color:var(--soft)}
+.sum{width:fit-content;max-width:880px;margin:38px auto 0;padding:20px 30px 18px;transform:rotate(-.5deg);font-size:clamp(21px,2vw,26px);line-height:1.38}
+
+/* 5. Mistakes */
+.wrongs{display:grid;grid-template-columns:7fr 6fr;gap:44px;align-items:start}
+.wrong{padding:34px clamp(20px,3vw,42px) 30px}
+.wrong:first-child{transform:rotate(-.7deg)}.wrong:last-child{transform:rotate(.7deg);margin-top:54px}
+.wrong svg.link{display:block;width:100%;height:auto;margin:20px 0 14px}
+.wrong svg text{font:700 19px var(--type);text-anchor:middle;fill:var(--ink)}
+.wrong p+p{margin-top:12px}
+.wrong .num{font:400 clamp(58px,6vw,84px)/.9 var(--head);color:var(--red);margin-top:18px}
+.slips{display:flex;flex-wrap:wrap;gap:20px 32px;margin-top:38px}
+.slips li{padding:14px 20px 12px;max-width:400px}
+.slips b{font-weight:700}
+
+/* 6. The technical half */
+.how{scroll-margin-top:0}
+.divider{position:relative;margin-top:46px;padding:clamp(30px,4vw,54px) clamp(18px,4vw,58px) clamp(26px,3.4vw,48px);background:var(--grain) var(--manila);box-shadow:var(--lift)}
+.flap{position:absolute;left:0;bottom:calc(100% - 1px);padding:13px 26px 9px;border-radius:12px 12px 0 0;background:var(--manila);font-weight:700}
+.divider h2{font-size:clamp(54px,9.4vw,136px)}
+.what{margin-top:28px;padding:10px clamp(16px,2.4vw,34px)}
+.what div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:2px 24px;padding:13px 0;align-items:baseline}
+.what div+div{border-top:1px solid var(--rule)}
+.what dt{font:400 30px/1 var(--head);color:var(--red)}
+.menu{position:sticky;top:0;z-index:12;margin-top:26px;background:var(--paper);box-shadow:var(--lift)}
+.menu ul{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px}
+.menu a{display:flex;align-items:center;min-height:48px;padding:3px 17px 0;white-space:nowrap;font-weight:700;text-decoration:none;border-bottom:4px solid transparent}
+.menu a:hover{border-color:var(--rule)}
+.menu a[aria-current]{border-color:var(--red);color:var(--red)}
+.menu a:focus-visible{outline-offset:-4px}
+.part{padding-top:clamp(64px,6.4vw,92px);scroll-margin-top:0}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:10px 60px;align-items:end;margin-bottom:28px}
+.head h3{font-size:clamp(46px,5.4vw,76px);line-height:.95}
+.head .stamp{font-size:17px;vertical-align:middle;margin-left:10px;letter-spacing:.04em}
+#threshold,#python{scroll-margin-top:70px}
+h4{margin:0;font:400 clamp(30px,2.9vw,42px)/1.02 var(--head);text-wrap:balance}
+.file{padding:clamp(28px,3.2vw,46px) clamp(18px,3.4vw,50px)}
+.file+.file,.duo,.file+.duo{margin-top:30px}
+.file .in{max-width:800px;margin:10px 0 24px}
+.file h4+.scroll,.file h4+svg{margin-top:18px}
+.fine{max-width:820px;margin-top:20px;color:var(--soft);font-size:17px}
+code{font:400 .87em var(--type)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
+.duo>.file+.file{margin-top:0}
+/* Pipeline */
+.flow{position:relative;padding:54px clamp(20px,3.4vw,48px) 50px;background:var(--grain) var(--cork);border:13px solid #f4f5f2;box-shadow:inset 3px 5px 10px rgba(70,45,15,.34),0 0 0 1px #bcc7c5,var(--lift)}
+.flow svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:58px 54px;align-items:center}
+.step{position:relative;min-height:112px;padding:24px 18px 14px;border:0;text-align:left;background:var(--grain) var(--paper);box-shadow:var(--lift)}
+.step:nth-child(odd){transform:rotate(-1deg)}.step:nth-child(even){transform:rotate(1deg)}
+.step b{display:block;font:400 36px/1 var(--head)}
+.step span{display:block;margin-top:5px;font-size:17px;line-height:1.3}
+.step:hover{background-color:#fff3d2}
+.step[aria-selected=true]{background-color:var(--manila);outline:3px solid var(--ink);outline-offset:0}
+.step:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.s0{grid-column:1;grid-row:1/3}.s1{grid-column:2;grid-row:1}.s2{grid-column:3;grid-row:1}.s3{grid-column:2;grid-row:2}.s4{grid-column:3;grid-row:2}.s5{grid-column:4;grid-row:1/3}
+.panels{display:grid;margin-top:22px;padding:clamp(24px,3vw,42px) clamp(18px,3.4vw,50px)}
+.panels>div{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 56px;align-items:start}
+.panels>div[data-off]{visibility:hidden}
+.panels p{margin-top:10px}
+.panels a{display:inline-flex;align-items:center;min-height:44px;font:700 16px var(--type);overflow-wrap:anywhere;text-underline-offset:.25em}
+.out{margin:0;padding:18px 20px;overflow-x:auto;font:400 15px/24px var(--type);background:repeating-linear-gradient(#e8f0ea 0 24px,#fbfcf8 24px 48px) 0 18px;border-inline:9px dotted #cbd3ce}
+.panels .out{font-size:16px;margin-top:10px}
+/* Ring score */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-bottom:38px}
+.three li{padding:28px 24px 18px}
+.three li:nth-child(1){transform:rotate(-.8deg)}.three li:nth-child(3){transform:rotate(.8deg)}
+.three p{margin-top:7px}
+.three .type{color:var(--red);font-weight:700}
+.worked{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px 50px;align-items:center}
+.trio svg{display:block;width:100%;height:auto}
+.trio text{font:700 15px var(--type);text-anchor:middle;fill:var(--ink)}
+.sumline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:24px;font:700 17px/1.4 var(--type)}
+.sumline b{font:400 76px/.9 var(--head);color:var(--red)}
+#strip,#curve{display:block;width:100%;overflow:visible}
+#strip{height:300px}#curve{height:340px}
+#strip text,#curve text{font:400 14px var(--type);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.axis{stroke:#aeb6b4;stroke-width:1}
+.pick{display:flex;flex-wrap:wrap;gap:4px 8px;margin:44px 0 10px -14px}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:46px;padding:0 18px;border:2.5px solid transparent;border-radius:50%/52% 46% 55% 44%;font:700 16px var(--type)}
+.pick label:hover span{border-color:var(--rule)}
+.pick input:checked+span{border-color:var(--red)}
+.pick input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:0 56px;align-items:center;border-top:2px solid var(--ink);padding-top:8px}
+.sig{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:0 20px;padding:15px 0;border-bottom:1px solid var(--rule)}
+.sig dt{font:700 17px/1.3 var(--type)}
+.sig .val{align-self:center;text-align:right;font:700 22px var(--type);color:var(--ink)}
+.sig .meter{grid-column:1/-1;height:9px;margin-top:9px;border:1px solid var(--ink)}
+.meter i{display:block;height:100%;background:var(--ink);transition:width .35s}
+.hot .meter i{background:var(--red)}
+.score .big{font:400 128px/.85 var(--head);margin:8px 0 10px}
+.hot .big,.hot .verdict{color:var(--red)}
+.score .verdict{font:700 18px/1.3 var(--type)}
+.score .note{min-height:6em;margin-top:6px;font-size:18px}
+.cut{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:26px 60px;align-items:center}
+.graph{background:linear-gradient(#dfe9ea 1px,transparent 1px) 0 0/100% 27px}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;height:46px;margin:0;background:transparent;cursor:grab;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--red)}
+input[type=range]::-moz-range-track{height:3px;background:var(--red)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-15px;border:0;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ff9a94 0 8%,#d8232f 28%,#9d0f1b 78%);box-shadow:3px 6px 5px rgba(35,30,25,.32)}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ff9a94 0 8%,#d8232f 28%,#9d0f1b 78%)}
+.at{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;min-height:46px;font:700 17px var(--type)}
+.at button{min-height:44px;padding:0;border:0;background:none;font:400 16px var(--type);text-decoration:underline;text-underline-offset:.25em}
+.count{padding:13px 0;border-top:1px solid var(--rule);line-height:1.3}
+.count b{display:block;font:400 clamp(58px,5.6vw,80px)/.95 var(--head);font-variant-numeric:tabular-nums}
+.rates{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid var(--rule)}
+.rates div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.rates dt{font:400 14px/1.25 var(--type);color:var(--soft)}
+.rates dd{font:700 19px var(--type)}
+details{margin-top:20px}
+summary{cursor:pointer;width:max-content;max-width:100%;padding:12px 0;font:700 16px var(--type)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:400 16px/1.3 var(--type)}
+th,td{padding:12px 18px 12px 0;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:last-child,td:last-child{padding-right:4px}
+thead th{border-bottom:2px solid var(--ink)}
+th:first-child{text-align:left}
+tr.us>*{color:var(--red);font-weight:700}
+/* Results by type, test protocol, commands */
+.sw{display:inline-block;width:24px;height:12px;border:1.5px solid var(--ink);background:var(--paper)}
+.sw.hot{background:var(--red);border-color:var(--red)}
+.kind{padding:13px 0;border-top:1px solid var(--rule)}
+.kind b{display:block;font-weight:700;margin-bottom:5px}
+.kind div{display:grid;grid-template-columns:minmax(0,1fr) 176px;gap:12px;align-items:center;font:400 15px/1.5 var(--type)}
+.kind div span:last-child{text-align:right;white-space:nowrap}
+.kind i{display:block;height:12px;min-width:2px;border:1.5px solid var(--ink)}
+.kind .hot i{background:var(--red);border-color:var(--red)}
+#kinds{margin-top:16px}
+.run{counter-reset:r;margin-top:16px}
+.run li{counter-increment:r;position:relative;padding:14px 0 14px 54px;border-top:1px solid var(--rule)}
+.run li::before{content:counter(r);position:absolute;left:4px;top:12px;font:400 54px/.9 var(--head);color:var(--red)}
+.run b,.limits b{display:block;font:400 28px/1.1 var(--head);margin-bottom:3px}
+.limits{margin-top:16px}
+.limits li{padding:14px 0;border-top:1px solid var(--rule)}
+.cmd.paper+.duo{margin:24px 0 38px}
+.cmd:not(.paper){border:2px solid var(--ink)}
+.cmd div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 18px;border-bottom:1px solid var(--rule)}
+.cmd span{font-weight:700}
+.cmd button{min-height:44px;min-width:104px;border:0;background:var(--ink);color:#fff;font:700 16px var(--type)}
+.cmd button:hover{background:var(--red)}
+.cmd pre{padding:16px 18px;overflow-x:auto;font:400 16px/1.75 var(--type)}
+.tree{margin-top:14px}
+.tree div{display:grid;grid-template-columns:236px minmax(0,1fr);gap:0 18px;padding:9px 0;border-top:1px solid var(--rule);align-items:baseline}
+.tree dt{font:700 16px/1.4 var(--type)}
+.tree dd{line-height:1.35}
+.stack{display:grid;gap:26px}
+.stack .file{padding:26px 28px 20px;margin:0}
+.stack p{margin-top:6px}
+
+footer{position:relative;z-index:1;margin-top:96px;padding:0 0 48px;text-align:center}
+
+@media (max-width:1100px){
+  .desk{grid-template-columns:minmax(0,1fr);gap:20px}
+  .clues{display:grid;gap:16px}
+  .clues fieldset{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .notes{min-height:184px}
+  .lesson{margin-left:0}
+  .scene{grid-template-columns:minmax(0,1fr);gap:30px}
+  .intro{display:grid;grid-template-columns:200px minmax(0,1fr);gap:34px;align-items:center}
+  .scene .lede{margin:0}
+  .name p{max-width:370px}
+  .worked{grid-template-columns:minmax(0,1fr)}.trio{max-width:380px}
+}
+@media (max-width:900px){
+  .lead,.cut,.score{grid-template-columns:minmax(0,1fr)}
+  .lead>.pin{display:none}
+  .reviews{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sheets,.wrongs{gap:28px}
+  .person{grid-template-columns:minmax(0,1fr);gap:7px 0;align-content:start;padding:14px 10px 9px}
+  .board{padding-bottom:72px}.cleared{right:14%;bottom:16px}
+  .person .face{width:100%;height:auto;grid-row:auto}
+  .score .note{min-height:3em}
+  .score>div{padding-top:22px}
+  .head,.duo,.panels>div{grid-template-columns:minmax(0,1fr)}
+  .three{gap:18px}.three li{padding:24px 16px 14px}
+  .flow{padding:40px 24px 34px}
+  #steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px 26px}
+  .step{min-height:84px;padding:20px 16px 12px}
+  .s0{grid-column:1/3;grid-row:1}.s1{grid-column:1;grid-row:2}.s2{grid-column:1;grid-row:3}
+  .s3{grid-column:2;grid-row:2}.s4{grid-column:2;grid-row:3}.s5{grid-column:1/3;grid-row:4}
+  /* String passes over the photos and behind the written part of each card */
+  #people .person{transform:none;top:var(--y)}
+  .person>div{position:relative;z-index:5;margin:0 -10px -9px;padding:5px 10px 9px;background:var(--paper)}
+}
+@media (max-width:640px){
+  body{font-size:18px}
+  .wrap{width:calc(100% - 32px)}
+  header .wrap{grid-template-columns:1fr auto;min-height:60px}
+  .name{grid-column:1/3;order:3;padding:8px 0 6px}.name h1{font-size:30px}.name p{max-width:none;font-size:17px}
+  header .gh{padding:0 14px}
+  .hand{font-size:26px}
+  .intro{grid-template-columns:118px minmax(0,1fr);gap:20px}
+  .photo{padding:7px 7px 8px}.photo figcaption{display:none}
+  .scene{margin-top:26px}
+  .scene .lede{display:contents;font-size:18px}.lede .jump{grid-column:1/3;justify-self:start;margin-top:-10px;font-size:15px}
+  .reviews{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+  .review{padding:15px 10px 11px}
+  .review .who{gap:0 9px}
+  .review p{font-size:16px}
+  .cols{grid-template-columns:minmax(0,1fr);gap:26px}
+  .cols article,.cols article:first-child,.cols article:last-child{padding:24px 0 0;border:0;border-top:1px solid #9fa5a3}
+  .cols article:first-child{padding-top:0;border:0}
+  .cols svg{height:120px}
+  .clue{display:block;min-height:104px;padding:12px 6px 8px;text-align:center;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 15px,100% 100%,0 100%,0 15px)}
+  .clue::before{display:none}
+  .clue svg{display:block;width:42px;height:42px;margin:0 auto 5px}
+  .clue b{font-size:23px}.clue small{font-size:14px}
+  .notes{min-height:232px;padding:18px 16px 8px}
+  .notes p{font-size:18px}
+  .board{padding:22px 10px 62px;border-width:8px;margin-inline:-6px}
+  #people{gap:20px 9px}
+  .person{padding:11px 5px 6px;--x:0px!important}
+  .person b{font-size:12.5px;letter-spacing:-.04em;white-space:nowrap}
+  .wrong svg text{font-size:27px}
+  .person ul{font-size:12px;letter-spacing:-.02em}
+  .board path.s{stroke-width:1.5}.board path.sh{stroke:rgba(40,25,15,.12)}
+  .pin{width:14px;height:14px;margin-left:-7px}
+  .cleared{right:12%;bottom:12px;font-size:19px}
+  .sheets,.wrongs{grid-template-columns:minmax(0,1fr)}
+  .wrong:last-child{margin-top:0}
+  .rates{grid-template-columns:repeat(2,1fr)}
+  .score .big{font-size:104px}
+  .pick{margin-left:-8px}.pick span{padding:0 13px}
+  .person>div{margin:0 -5px -6px;padding:4px 5px 6px}
+  .three{grid-template-columns:minmax(0,1fr)}
+  .what div{grid-template-columns:minmax(0,1fr)}.what dt{font-size:26px}
+  .flap{padding:11px 18px 7px}
+  .menu{margin-inline:-16px}.menu a{padding:3px 12px 0}
+  .flow{padding:30px 10px 22px;border-width:8px;margin-inline:-6px}
+  #steps{gap:24px 14px}.step{min-height:64px;padding:17px 10px 9px}.step b{font-size:27px}.step span{display:none}
+  .head .stamp{margin-left:0}
+  .out{font-size:13px;padding:14px 12px;border-inline-width:7px}
+  .panels .out{font-size:14px}
+  .kind div{grid-template-columns:minmax(0,1fr) 148px;font-size:14px}
+  .tree div{grid-template-columns:minmax(0,1fr)}
+  .tight{font-size:13px}.tight th,.tight td{white-space:normal;padding:10px 8px 10px 0;letter-spacing:-.03em}
+  .stackable,.stackable tbody{display:block}
+  .stackable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .stackable tr{display:grid;grid-template-columns:auto auto auto auto;justify-content:space-between;gap:8px 10px;padding:14px 0;border-bottom:1px solid var(--rule)}
+  .stackable tbody th{grid-column:1/-1;white-space:normal}
+  .stackable th,.stackable td{padding:0;border:0;text-align:left}
+  .stackable td::before{content:attr(data-l);display:block;font-weight:400;font-size:13px;color:var(--soft)}
+  .stackable td:last-child{grid-column:1/-1;display:flex;gap:10px;align-items:baseline}
+  .cmd pre{font-size:14px;padding:14px}
+  .key{gap:2px 16px}
+}
+@media (max-width:1050px){.lead>.pin{display:none}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="type" href="/portfolio/">← Portfolio</a>
+<div class="name"><h1>Abuse Pattern Detection</h1><p>An open-source Python tool that finds groups of fake accounts working together.</p></div>
+<a class="gh type" href="https://github.com/Raj-Purohith-Arjun/Abuse-Pattern-Detection-Risk-Monitoring-System">View on GitHub</a>
+</nav></header>
+
+<main id="main">
+<svg id="thread" aria-hidden="true"></svg>
+<div class="sun" aria-hidden="true"><div class="light"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+
+<section class="case wrap" id="top">
+<h2 class="headline"><span>Twelve people love this blender.</span> <span class="red">They’re all the same person.</span></h2>
+<div class="scene">
+<div class="intro">
+<figure class="paper photo"><i class="tape"></i>
+<svg viewBox="0 0 240 236" role="img" aria-label="Illustration of a kitchen blender">
+<rect width="240" height="236" fill="#b9cfd0"/><path d="M0 178h240v58H0z" fill="#e9e2cf"/><path d="M0 178h240v3H0z" fill="#8fa5a5"/>
+<path d="M60 226c30-9 120-12 172-3-40 11-130 13-172 3z" fill="#1d2427" opacity=".16"/>
+<path d="M82 44h76l-10 104H92z" fill="#eef6f4"/><path d="M85.500 80c18-7 34 7 69 0l-6.500 68H92z" fill="#c9566b"/><path d="M122 84c12 2 20-1 32.500-4l-6.500 68h-24z" fill="#a63d55"/>
+<path d="M82 44h76l-10 104H92z" fill="none" stroke="#1d2427" stroke-width="2.500"/>
+<path d="M158 58c26-2 27 9 24 33-2 18-10 30-30 32" fill="none" stroke="#1d2427" stroke-width="8"/><path d="M158 58c26-2 27 9 24 33-2 18-10 30-30 32" fill="none" stroke="#eef6f4" stroke-width="3.500"/>
+<path d="M92 56l5 76" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+<path d="M130 62h12M129 74h12M128 98h11M127 110h11M126 122h11" stroke="#1d2427" stroke-width="1.600" opacity=".65"/>
+<path d="M78 33h84v11H78z" fill="#2f3b40"/><path d="M106 23h28v10h-28z" fill="#1d2427"/>
+<path d="M88 148h64l5 12H83z" fill="#1d2427"/><path d="M82 160h76l13 60H69z" fill="#f7f4ea"/><path d="M128 160h30l13 60h-37z" fill="#d9d5c6"/><path d="M82 160h76l13 60H69z" fill="none" stroke="#1d2427" stroke-width="2.500"/>
+<circle cx="120" cy="191" r="15" fill="#1d2427"/><path d="M120 180v11" stroke="#f7f4ea" stroke-width="3"/><path d="M88 213h64" stroke="#1d2427" stroke-width="1.500" opacity=".5"/>
+</svg><figcaption class="type">The blender in question</figcaption></figure>
+<div class="lede"><p>Read the reviews one at a time and nothing looks wrong. Put them side by side, ask what they share, and the story falls apart.</p>
+<a class="jump type" href="#how">Skip to the technical part</a></div>
+</div>
+<div>
+<ul class="reviews" id="reviews"></ul>
+<div class="tagline"><p class="type">Illustrative example. The people, reviews and blender are made up.</p><p class="hand">Every one of them looks fine to me…</p></div>
+</div>
+</div>
+</section>
+
+<section class="s wrap" id="why">
+<div class="torn" data-pin="78"><div class="press">
+<h2>Fakes fool real people</h2>
+<div class="cols">
+<article><svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><circle cx="3" cy="3" r="1.700" fill="#1d2427"/></pattern></defs>
+<g stroke="#1d2427" stroke-width="2.500"><path d="M62 38l130-13 7 70-130 13z" fill="url(#dots)"/><path d="M82 32l130 0 0 70-130 0z" fill="#fffefa"/><path d="M104 38l130 13-7 70-130-13z" fill="#fffefa"/></g><g fill="#1d2427" transform="translate(120 56) rotate(6)"><path id="st" d="M8 0l2.400 5.200 5.600.6-4.200 3.800 1.200 5.600L8 12.300 3 15.200l1.200-5.600L0 5.800l5.600-.6z"/><use href="#st" x="20"/><use href="#st" x="40"/><use href="#st" x="60"/><use href="#st" x="80"/><path d="M0 26h92v4H0zM0 37h66v4H0z"/></g></svg>
+<h3>Fake reviews</h3><p>You read the reviews, trust the crowd and buy the thing. If the crowd is one person with a stack of accounts, you were sold a story.</p></article>
+<article><svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#1d2427" stroke-width="2.500"><path d="M112 150c0-30 20-40 48-40s48 10 48 40z" fill="url(#dots)"/><path d="M130 58c0-44 60-44 60 0 0 30-12 50-30 50s-30-20-30-50z" fill="#fffefa"/><path d="M196 40c18-6 34-6 46-2-2 36-10 56-30 58-14-10-18-34-16-56z" fill="#fffefa"/><path d="M212 100l-12 40" /></g><path d="M141 62h12M167 62h12M150 90q10 6 20 0M204 58q6-5 12 0M224 57q6-4 10 1M208 78q8 8 16 0" fill="none" stroke="#1d2427" stroke-width="2.500" stroke-linecap="round"/></svg>
+<h3>Fake accounts</h3><p>A friendly stranger, a busy seller, a popular opinion. One person running many accounts can make any of them look real.</p></article>
+<article><svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#1d2427" stroke-width="2.500" fill="none" stroke-linejoin="round"><path d="M88 62h132v78H88z" fill="#fffefa"/><path d="M88 62l66 44 66-44z" fill="url(#dots)"/><path d="M196 0v52" /><circle cx="196" cy="58" r="6" fill="#fffefa"/><path d="M196 64v32c0 26-36 26-36 2l0-10m0 0l-8 12m8-12l9 9" stroke-width="5" stroke-linecap="round"/></g></svg>
+<h3>Scams</h3><p>The same trick makes a scam feel safe. When a dozen strangers all vouch for someone, it is easy to stop checking.</p></article>
+</div>
+</div></div>
+</section>
+
+<section class="s wrap" id="board">
+<div class="lead" data-pin="0"><h2>Find the ring</h2><p>Here are the twelve reviewers and four other shoppers. Pull a clue and red string ties together everyone who shares it.</p></div>
+<div class="desk">
+<div class="clues">
+<fieldset id="clues"><legend class="sr">Clues. Each one can be turned on or off</legend></fieldset>
+<div class="paper notes"><p id="finding" role="status"></p><button type="button" class="type" id="again">Take the string down</button></div>
+</div>
+<div class="board" id="wall"><svg class="strings" id="strings" aria-hidden="true"></svg><ul id="people"></ul><p class="stamp cleared" id="cleared" aria-hidden="true">CLEARED</p></div>
+</div>
+<div class="lesson"><p class="hand">Sharing something isn’t guilt. Sharing everything is a pattern.</p><p class="type" style="margin-top:12px">Illustrative example. No real people.</p></div>
+</section>
+
+<section class="s wrap" id="verdict">
+<div class="lead" data-pin="100"><h2>One by one, or as a group?</h2><p>I built both kinds of detector and gave them the same 12,751 made-up accounts, 945 of them abusive. Neither had seen these accounts before.</p></div>
+<div class="sheets" id="sheets"></div>
+<p class="paper sum">Checking accounts one by one flagged 3,905 normal accounts to catch 439 abusive ones. Checking groups flagged 346 to catch 717.</p>
+</section>
+
+<section class="s wrap" id="mistakes">
+<div class="lead" data-pin="0"><h2>What it gets wrong</h2><p>When it flags an account, it is right about 67 times in 100 and wrong about 33. It also misses some rings. These are its two biggest mistakes.</p></div>
+<div class="wrongs">
+<article class="paper wrong"><i class="tape"></i><h3>It accuses families who share a tablet</h3>
+<svg class="link" id="w-family" viewBox="0 0 560 250" role="img" aria-label="Four family members all linked to one tablet and one home Wi-Fi"></svg>
+<p>Give the Marlows one shared tablet and they start to look like a ring. In the demo, a family with their own phones scored 10.6. A family sharing a tablet scored 60.8. Anything from 25 up is flagged.</p>
+<p class="num">325 of 3,195</p><p>family accounts were wrongly flagged. That is about 10 in every 100 (10.2%, synthetic data).</p></article>
+<article class="paper wrong"><i class="tape"></i><h3>It misses rings that share only a network</h3>
+<svg class="link" id="w-ring" viewBox="0 0 560 250" role="img" aria-label="Four ring accounts linked only by one network"></svg>
+<p>A careful ring uses a different phone for every account. All that is left is the network, and that looks just like a family at home. One in the demo scored 20.6 and got away.</p>
+<p class="num">93 of 311</p><p>of these accounts were caught. That is about 30 in every 100 (synthetic data).</p></article>
+</div>
+<ul class="slips"><li class="paper type"><b>Offices:</b> 21 of 2,011 accounts wrongly flagged (1.0%)</li><li class="paper type"><b>People who share nothing:</b> 0 of 6,600 flagged (0%)</li></ul>
+</section>
+
+<section class="s wrap how" id="how" aria-labelledby="how-h">
+<div class="divider" data-pin="88"><span class="flap type">The technical part</span>
+<h2 id="how-h">How it actually works</h2>
+<dl class="paper what" id="what">
+<div><dt>Goes in</dt><dd>A log of events: which account, from which IP and device, doing what, and when.</dd></div>
+<div><dt>Comes out</dt><dd>A 0 to 100 score for every account and every linked group, and an alert for the high ones.</dd></div>
+<div><dt>Who it’s for</dt><dd>Trust and safety analysts and engineers who want a starting point they can read, run and change.</dd></div>
+</dl></div>
+
+<nav class="menu type" aria-label="Technical part"><ul>
+<li><a href="#pipeline">Pipeline</a></li><li><a href="#score">Ring score</a></li><li><a href="#results">Results</a></li><li><a href="#start">Use it</a></li><li><a href="#hood">Under the hood</a></li><li><a href="#limits">Limits</a></li>
+</ul></nav>
+
+<section class="part" id="pipeline" aria-labelledby="pipeline-h">
+<div class="head"><h3 id="pipeline-h">Pipeline</h3><p>Two paths read the same events. Blue scores each account alone. Red scores who is connected. Pick a step to follow one real demo account, u0198, all the way through.</p></div>
+<div class="flow"><svg aria-hidden="true"></svg><div role="tablist" aria-label="Pipeline steps" id="steps"></div></div>
+<div class="paper panels" id="panels"></div>
+</section>
+
+<section class="part" id="score" aria-labelledby="score-h">
+<div class="head"><h3 id="score-h">Ring score</h3><p>Accounts that used the same device or IP are linked. A linked group’s score is the average of three signals, measured on every linked pair. Size doesn’t count, so a big office isn’t suspicious for being big.</p></div>
+<ul class="three">
+<li class="paper"><i class="pin"></i><h4>Shared devices</h4><p>How many of the linked pairs used the same device?</p><p class="type">device_share</p></li>
+<li class="paper"><i class="pin"></i><h4>Breadth</h4><p>How many different things does each pair share? One thing counts 0, two count 0.50, three count 0.67.</p><p class="type">breadth = 1 − 1/k</p></li>
+<li class="paper"><i class="pin"></i><h4>Timing</h4><p>How often were the two active within 24 hours of each other on what they share?</p><p class="type">sync</p></li>
+</ul>
+<div class="paper file"><i class="tape"></i>
+<h4>A worked example</h4>
+<p class="in">Four made-up accounts, scored by the project’s own code. Ana, Ben and Cal used one phone. Ana and Ben were also on the same Wi-Fi. Cal came back three days later. Dev shares nothing, so Dev is never linked and gets no group score.</p>
+<div class="worked"><div class="trio" id="trio" aria-hidden="true"></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Worked example, pair by pair"><table class="tight"><thead><tr><th scope="col">Pair</th><th scope="col">Shares</th><th scope="col">Devices</th><th scope="col">Breadth</th><th scope="col">Timing</th></tr></thead><tbody>
+<tr><th scope="row">Ana and Ben</th><td>phone, Wi-Fi</td><td>1.00</td><td>0.50</td><td>1.00</td></tr>
+<tr><th scope="row">Ana and Cal</th><td>phone</td><td>1.00</td><td>0.00</td><td>0.50</td></tr>
+<tr><th scope="row">Ben and Cal</th><td>phone</td><td>1.00</td><td>0.00</td><td>0.50</td></tr>
+<tr class="us"><th scope="row">Average</th><td></td><td>1.00</td><td>0.17</td><td>0.67</td></tr></tbody></table></div></div>
+<p class="sumline"><span>(1.00 + 0.17 + 0.67) ÷ 3 × 100 =</span> <b>61.1</b> <span>25 or more is flagged, so this group is.</span></p>
+<p class="fine">The same four accounts are the Python example <a href="#python">further down</a>, so you can check this yourself.</p>
+</div>
+<div class="paper file">
+<h4>Real groups from the demo</h4>
+<svg id="strip" role="img" aria-label="Alone, the eight ring accounts score 7 to 29, mixed in with normal accounts that score up to 40. As groups, the ring scores 67.1, the office 9.6 and the family 10.6."></svg>
+<p class="fine" style="margin-top:12px">One ring, one office, one family and 16 random accounts, out of 640. Alone, the eight ring accounts score 7 to 29, while a normal one scores 40. Linked, the ring scores 67.1.</p>
+<fieldset class="pick" id="pick"><legend class="sr">Choose a group from the demo</legend></fieldset>
+<div class="score" id="score-panel" aria-live="polite"><dl id="signals"></dl>
+<div><p class="type">Group score</p><p class="big" id="g-score"></p><p class="verdict" id="g-verdict"></p><p class="note" id="g-note"></p></div></div>
+</div>
+</section>
+
+<section class="part" id="results" aria-labelledby="results-h">
+<div class="head"><h3 id="results-h">Results <span class="stamp">SYNTHETIC DATA</span></h3><p>20 made-up weeks the detector had never seen: 12,751 accounts, 945 of them in abuse rings.</p></div>
+<div class="paper file"><i class="pin"></i>
+<h4>All four methods, same accounts</h4>
+<div class="scroll" tabindex="0" role="region" aria-label="All four methods"><table class="stackable" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Method</th><th scope="col" role="columnheader">Cut-off</th><th scope="col" role="columnheader">Precision</th><th scope="col" role="columnheader">Recall</th><th scope="col" role="columnheader">F1</th><th scope="col" role="columnheader">False-positive rate</th></tr></thead><tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">Account-only</th><td role="cell" data-l="Cut-off">15</td><td role="cell" data-l="Precision">10.1%</td><td role="cell" data-l="Recall">46.5%</td><td role="cell" data-l="F1">0.166</td><td role="cell" data-l="False-positive rate">33.1%</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Account + shared-device count</th><td role="cell" data-l="Cut-off">35</td><td role="cell" data-l="Precision">39.3%</td><td role="cell" data-l="Recall">38.1%</td><td role="cell" data-l="F1">0.387</td><td role="cell" data-l="False-positive rate">4.7%</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Ring, original size-based score</th><td role="cell" data-l="Cut-off">65</td><td role="cell" data-l="Precision">19.5%</td><td role="cell" data-l="Recall">39.5%</td><td role="cell" data-l="F1">0.261</td><td role="cell" data-l="False-positive rate">13.0%</td></tr>
+<tr role="row" class="us"><th scope="row" role="rowheader">Ring detection</th><td role="cell" data-l="Cut-off">25</td><td role="cell" data-l="Precision">67.5%</td><td role="cell" data-l="Recall">75.9%</td><td role="cell" data-l="F1">0.714</td><td role="cell" data-l="False-positive rate">2.9%</td></tr></tbody></table></div>
+<p class="fine">Precision: of those flagged, how many were abusive. Recall: of those abusive, how many were flagged. F1 combines the two. False-positive rate: normal accounts flagged, so lower is better.</p>
+<p class="fine">Counting shared devices inside the account score closes part of the gap. The project’s original ring score rewarded size, so it flagged 1,413 of 2,011 office workers. That is why it was replaced.</p>
+</div>
+
+<div class="paper file" id="threshold">
+<h4>Where should the line go?</h4>
+<p class="in">A low cut-off catches more of each ring and flags more normal people. Move the pin to see the measured trade-off for ring detection.</p>
+<div class="cut"><div class="graph"><svg id="curve" role="img" aria-label="Precision rises and recall falls as the cut-off goes up. The table below lists every value."></svg>
+<label class="sr" for="cut">Cut-off score</label><input type="range" id="cut" min="0" max="75" step="5" value="25"></div>
+<div><p class="at"><span id="c-at"></span><button type="button" id="c-reset">Back to 25</button></p>
+<p class="count red"><b id="c-tp"></b>of 945 ring accounts caught</p>
+<p class="count"><b id="c-fp"></b>of 11,806 normal accounts flagged by mistake</p>
+<dl class="rates"><div><dt>Precision</dt><dd id="c-p"></dd></div><div><dt>Recall</dt><dd id="c-r"></dd></div><div><dt>F1</dt><dd id="c-f"></dd></div><div><dt>False-positive rate</dt><dd id="c-x"></dd></div></dl></div></div>
+<details><summary>Show every cut-off</summary><div class="scroll" tabindex="0" role="region" aria-label="Every cut-off"><table><thead><tr><th scope="col">Cut-off</th><th scope="col">Caught</th><th scope="col">False alarms</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">False-positive rate</th></tr></thead><tbody id="c-table"></tbody></table></div></details>
+<p class="fine">The project uses 25, chosen on 10 separate development weeks. On these held-out weeks 40 would have done slightly better. Switching to it now would be tuning on the test.</p>
+</div>
+
+<div class="duo">
+<div class="paper file"><h4>Who gets flagged</h4>
+<p class="key type"><span><i class="sw"></i>Account-only</span><span><i class="sw hot"></i>Ring detection</span></p>
+<div id="kinds"></div>
+<p class="fine">Account-only catches more of the careful rings, but it also flags about a third of all normal accounts.</p></div>
+<div class="paper file"><h4>How the test was run</h4>
+<ol class="run">
+<li><b>Train on one week</b>Seed 0 fits the account model. It never reads the labels.</li>
+<li><b>Choose on ten weeks</b>Seeds 1 to 10 set each method’s cut-off the same way: best F1. The ring score was designed on these weeks too.</li>
+<li><b>Test once on twenty</b>Seeds 101 to 120 are scored once and reported as they came out.</li>
+</ol>
+<p class="fine">A seed is a number that always recreates the same made-up week.</p></div>
+</div>
+</section>
+
+<section class="part" id="start" aria-labelledby="start-h">
+<div class="head"><h3 id="start-h">Use it</h3><p>Clone it, then run it with Docker or with Python 3.11 or newer. The demo prints the rings it found, its false alarms and the alerts. The eval repeats every result on this page.</p></div>
+<div class="cmd paper"><div class="type"><span id="l1">1. Clone</span><button type="button" data-copy="k1" aria-describedby="l1">Copy</button></div>
+<pre id="k1" tabindex="0" role="region" aria-label="Clone commands">git clone https://github.com/Raj-Purohith-Arjun/Abuse-Pattern-Detection-Risk-Monitoring-System.git
+cd Abuse-Pattern-Detection-Risk-Monitoring-System</pre></div>
+<div class="duo">
+<div class="cmd paper"><div class="type"><span id="l2">2. Run with Docker</span><button type="button" data-copy="k2" aria-describedby="l2">Copy</button></div>
+<pre id="k2" tabindex="0" role="region" aria-label="Docker commands">docker compose run --rm app
+docker compose run --rm app eval</pre></div>
+<div class="cmd paper"><div class="type"><span id="l3">or with Python</span><button type="button" data-copy="k3" aria-describedby="l3">Copy</button></div>
+<pre id="k3" tabindex="0" role="region" aria-label="Python commands">pip install -e .
+abuse-detection demo
+abuse-detection eval</pre></div>
+</div>
+<div class="paper file"><i class="tape"></i>
+<h4>What the demo prints</h4>
+<p class="in">Real output, mistakes included: 6 of the 10 flagged groups are families or an office.</p>
+<pre class="out" tabindex="0" role="region" aria-label="Demo output">Synthetic data, seed 7: 17,242 events, 640 accounts, 47 of them in 6 abuse rings
+
+Features and anomaly scores: 14 features per account
+  mean account score, ring members 19.0, normal accounts 13.9
+
+Ring detection: 51 linked groups, 10 at or above 25
+  group     score  size  devices  breadth   sync  truth
+  ring-8     67.1     8     1.00     0.55   0.46  ABUSE (device_ring-3)
+  ring-29    60.8     4     1.00     0.50   0.32  false alarm (family-9)
+  ring-7     55.8     9     0.58     0.51   0.58  ABUSE (device_ring-1)
+  ring-6     51.9    10     0.65     0.34   0.57  ABUSE (device_ring-2)
+  ring-5     51.2    12     0.60     0.40   0.54  ABUSE (device_ring-0)
+  ring-32    37.3     4     0.60     0.10   0.42  false alarm (family-20)
+  ring-21    33.5     4     0.50     0.25   0.25  false alarm (family-4)
+  ring-40    29.3     3     0.33     0.17   0.38  false alarm (family-2)
+  ring-2     28.3    17     0.33     0.17   0.35  false alarm (office-3)
+  ring-23    27.9     4     0.50     0.25   0.09  false alarm (family-19)
+  39 of 47 ring accounts caught, 36 normal accounts flagged
+
+Alerts: 10 raised (kept local, nothing is sent)
+  {"cluster_id": "ring-8", "cluster_score": 67.13, "normalised_score": 67.13, "threshold": 25.0}
+  {"cluster_id": "ring-29", "cluster_score": 60.8, "normalised_score": 60.8, "threshold": 25.0}
+  {"cluster_id": "ring-7", "cluster_score": 55.8, "normalised_score": 55.8, "threshold": 25.0}
+  {"cluster_id": "ring-6", "cluster_score": 51.88, "normalised_score": 51.88, "threshold": 25.0}
+  {"cluster_id": "ring-5", "cluster_score": 51.22, "normalised_score": 51.22, "threshold": 25.0}
+  and 5 more</pre>
+</div>
+<div class="paper file" id="python">
+<h4>Use it from Python</h4>
+<p class="in">Give it four columns and it returns the linked groups, highest score first. After <code>pip install -e .</code> this runs from any folder.</p>
+<div class="cmd"><div class="type"><span id="l4">try_it.py</span><button type="button" data-copy="k4" aria-describedby="l4">Copy</button></div>
+<pre id="k4" tabindex="0" role="region" aria-label="Python example">import pandas as pd
+from src.evaluation.evaluate import find_rings
+
+events = pd.DataFrame([
+    ("ana", "wifi-1", "phone-1", "2024-01-02 14:04"),
+    ("ben", "wifi-1", "phone-1", "2024-01-02 14:16"),
+    ("cal", "wifi-2", "phone-1", "2024-01-02 14:20"),
+    ("cal", "wifi-2", "phone-1", "2024-01-05 09:00"),
+    ("dev", "wifi-3", "phone-2", "2024-01-02 14:30"),
+], columns=["user_id", "ip_address", "device_id", "timestamp"])
+
+for ring in find_rings(events):
+    print(ring["risk_score"], ring["members"])
+    print(ring["device_share"], ring["breadth"], ring["sync"])</pre></div>
+<p class="type" style="margin:18px 0 6px"><b>It prints</b></p>
+<pre class="out" tabindex="0" role="region" aria-label="Python example output">61.11 ['ana', 'ben', 'cal']
+1.0 0.1667 0.6667</pre>
+</div>
+</section>
+
+<section class="part" id="hood" aria-labelledby="hood-h">
+<div class="head"><h3 id="hood-h">Under the hood</h3></div>
+<div class="duo hood">
+<div class="paper file"><h4>Folder guide</h4>
+<dl class="tree">
+<div><dt>src/features/</dt><dd>turns events into numbers per account</dd></div>
+<div><dt>src/detection/</dt><dd>the account score, the graph and the ring score</dd></div>
+<div><dt>src/alerting/</dt><dd>cut-offs, duplicates, rate limit, webhooks</dd></div>
+<div><dt>src/pipeline.py</dt><dd>one pass from events to alerts</dd></div>
+<div><dt>src/simulation.py</dt><dd>makes the synthetic weeks</dd></div>
+<div><dt>src/evaluation/</dt><dd>the held-out test</dd></div>
+<div><dt>src/cli.py</dt><dd>the demo and eval commands</dd></div>
+<div><dt>src/calibration/</dt><dd>extra tools for tuning cut-offs</dd></div>
+<div><dt>src/dashboard/</dt><dd>dashboard specs, not a running dashboard</dd></div>
+<div><dt>sql/</dt><dd>a PostgreSQL schema and queries the pipeline doesn’t use yet</dd></div>
+<div><dt>config/config.yaml</dt><dd>every setting</dd></div>
+<div><dt>docs/eval_results.json</dt><dd>the full results behind this page</dd></div>
+</dl></div>
+<div class="stack">
+<div class="paper file"><i class="pin b"></i><h4>Tech stack</h4><p>Python 3.11, pandas and NumPy for the events, scikit-learn for the isolation forest, NetworkX for the graph, Docker to run it.</p></div>
+<div class="paper file"><i class="pin b"></i><h4>Tests and CI</h4><p>55 tests in six files. GitHub Actions runs flake8, then pytest with coverage, on every pull request to main and every push to it.</p></div>
+<div class="paper file"><i class="pin b"></i><h4>Speed</h4><p>17,279 events in 0.111 seconds, about 155,000 events per second. That is the median of five in-memory runs on an Apple M5 Pro with the model already fitted.</p></div>
+<div class="paper file"><i class="pin b"></i><h4>License</h4><p>MIT License. Use it, change it, share it.</p></div>
+</div></div>
+</section>
+
+<section class="part" id="limits" aria-labelledby="limits-h">
+<div class="head"><h3 id="limits-h">Limits and next steps</h3></div>
+<div class="duo">
+<div class="paper file"><h4>What this doesn’t prove</h4>
+<ul class="limits">
+<li><b>All of this is synthetic</b>The same project wrote the data and the detector. Expect worse on real users.</li>
+<li><b>Careful rings mostly get away</b>When a ring shares only IPs, 93 of 311 accounts were caught.</li>
+<li><b>Public networks aren’t tested</b>Café Wi-Fi or a mobile carrier could link strangers into one group.</li>
+<li><b>It runs in batches</b>In memory, on one machine. No streaming and no database.</li>
+</ul></div>
+<div class="paper file"><h4>What I’d do next</h4>
+<ul class="limits">
+<li><b>Try real, labelled events</b>Nothing else would say as much about whether this works.</li>
+<li><b>Tell a home tablet from a ring’s phone</b>Families sharing a tablet are the main false alarm.</li>
+<li><b>Add public networks to the test</b>Then split groups that only a busy network holds together.</li>
+<li><b>Connect the database</b>The schema exists, but the pipeline doesn’t read or write it yet.</li>
+</ul></div>
+</div>
+</section>
+</section>
+</main>
+<p class="sr" role="status" id="copy-status"></p>
+<footer class="type"><p>Built by Raj Purohith Arjun</p></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var NS='http://www.w3.org/2000/svg',INK='#1d2427',RED='#b5121f';
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function sv(tag,attrs,parent,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function pct(v){return (v*100).toFixed(1)+'%';}
+function rng(a){return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+/* A length of string hanging between two pins */
+function sag(a,b,k){var d=Math.hypot(b.x-a.x,b.y-a.y),s=(k||.07)*d;return 'M'+a.x.toFixed(1)+' '+a.y.toFixed(1)+'Q'+((a.x+b.x)/2).toFixed(1)+' '+((a.y+b.y)/2+s*2).toFixed(1)+' '+b.x.toFixed(1)+' '+b.y.toFixed(1);}
+function mid(e,o){var r=e.getBoundingClientRect();return {x:r.left+r.width/2-o.left,y:r.top+r.height/2-o.top};}
+
+/* ---- Portraits, drawn from a few cut-paper shapes ---- */
+var HEAD='M27 32C27 17 53 17 53 32C54 45 49 56 40 56C31 56 26 45 27 32Z';
+var FRONT={
+  part:'M26 36C23 18 32 12 41 12C52 12 58 21 54 36C53 28 49 24 38 21C35 26 29 28 26 36Z',
+  short:'M26 32C22 17 33 10 43 12C54 12 57 22 54 32C52 26 50 24 46 23C38 25 32 22 29 24Z',
+  fringe:'M25 37C21 18 31 11 40 11C50 11 59 18 55 37C54 31 52 29 51 28L29 28C27 30 26 33 25 37Z',
+  crop:'M27 30C26 18 33 14 40 14C48 14 54 18 53 30C51 24 47 21 40 21C33 21 29 24 27 30Z',
+  sides:'M27 39C22 35 23 27 28 24C27 29 28 34 27 39ZM53 39C58 35 57 27 52 24C53 29 52 34 53 39Z'};
+var BACK={bob:'M21 52C15 20 28 10 40 10C53 10 65 20 59 52C54 55 26 55 21 52Z',long:'M20 70C13 22 27 10 40 10C54 10 67 22 60 70Z',tail:'M52 18C70 20 68 46 62 62C58 50 58 34 50 28Z'};
+function face(o){
+  var s=sv('svg',{viewBox:'0 0 80 80','class':'face','aria-hidden':'true'}),h=o.hair;
+  sv('rect',{width:80,height:80,fill:o.bg},s);
+  if(o.back==='curl')[[24,28,10],[28,18,10],[40,13,11],[52,18,10],[56,28,10],[23,40,8],[57,40,8]].forEach(function(c){sv('circle',{cx:c[0],cy:c[1],r:c[2],fill:h},s);});
+  else if(o.back==='bun'){sv('circle',{cx:40,cy:9,r:8,fill:h},s);}
+  else if(o.back==='buns'){sv('circle',{cx:22,cy:16,r:8,fill:h},s);sv('circle',{cx:58,cy:16,r:8,fill:h},s);}
+  else if(o.back)sv('path',{d:BACK[o.back],fill:h},s);
+  sv('path',{d:'M33 48h14v13q-7 9-14 0z',fill:o.skin},s);sv('path',{d:'M33 52q8 8 14-1v5q-6 8-14 0z',fill:INK,opacity:.2},s);
+  sv('path',{d:'M7 81C8 67 21 63 33 59Q40 68 47 59C59 63 72 67 73 81Z',fill:o.top},s);
+  sv('path',{d:'M47 59C59 63 72 67 73 81H54C55 73 52 66 47 59Z',fill:INK,opacity:.16},s);
+  if(o.collar)sv('path',{d:'M33 59L30 66L38 73L40 65L42 73L50 66L47 59Q40 68 33 59Z',fill:'#fffefa'},s);
+  sv('ellipse',{cx:27,cy:39,rx:3,ry:4.500,fill:o.skin},s);sv('ellipse',{cx:53,cy:39,rx:3,ry:4.500,fill:o.skin},s);
+  sv('path',{d:HEAD,fill:o.skin},s);
+  if(o.beard)sv('path',{d:'M27 38C28 45 33 46 36 45Q40 43 44 45C48 46 52 45 53 38C54 50 48 60 40 60C32 60 26 50 27 38Z',fill:h},s);
+  sv('path',{d:'M45 19C52 21 53.500 27 53 32C54 45 49 56 40 56C47 50 50 36 45 19Z',fill:INK,opacity:.13},s);
+  var f=sv('g',{fill:'none',stroke:INK,'stroke-width':1.400,'stroke-linecap':'round'},s);
+  sv('path',{d:'M32 34.500q3-2 5.500-.5M42.500 34q3-1.500 5.500.5M40.500 38.500q-2.500 5 .5 5.500'},f);
+  sv('path',{d:o.beard?'M37 49.500q3 1.500 6 0':'M35.500 48.500q4.500 3 9 0',stroke:o.beard?'#fffefa':INK},f);
+  sv('circle',{cx:35,cy:38.500,r:1.400,fill:INK},s);sv('circle',{cx:45,cy:38.500,r:1.400,fill:INK},s);
+  if(o.back==='curl')sv('path',{d:'M26 34C26 22 32 19 40 20C48 19 54 22 54 34C57 20 50 12 40 12C30 12 23 20 26 34Z',fill:h},s);
+  if(o.front)sv('path',{d:FRONT[o.front],fill:h},s);
+  if(o.tash)sv('path',{d:'M33 47.500Q36 44 40 45.500Q44 44 47 47.500Q43 48.500 40 47.500Q37 48.500 33 47.500Z',fill:h},s);
+  if(o.cap){sv('path',{d:'M25 29C24 14 33 10 40 10C48 10 56 14 55 29Z',fill:o.cap},s);sv('path',{d:'M22 29Q40 23 60 29Q50 33 22 31Z',fill:INK},s);}
+  if(o.specs){var g=sv('g',{fill:'rgba(255,255,255,.25)',stroke:INK,'stroke-width':1.500},s);sv('circle',{cx:34.500,cy:38.500,r:5},g);sv('circle',{cx:45.500,cy:38.500,r:5},g);sv('path',{d:'M39.500 38h1M29.500 37l-3-1M50.500 37l3-1'},g);}
+  if(o.ring){sv('circle',{cx:26.500,cy:45,r:1.700,fill:o.ring},s);sv('circle',{cx:53.500,cy:45,r:1.700,fill:o.ring},s);}
+  return s;
+}
+/* Grid order. p: phone, w: Wi-Fi, t: time */
+var FOLK=[
+ {n:'Dana R.',st:5,q:'Crushes ice in seconds. Mornings sorted.',p:'A',w:1,t:'2:04',f:{bg:'#c7d6c4',skin:'#e8b994',hair:'#6b3a22',back:'long',front:'part',top:'#2c5b63'}},
+ {n:'Marcus T.',st:5,q:'Bought a second one for my sister.',p:'A',w:1,t:'2:09',f:{bg:'#e6cf9a',skin:'#8d5a3b',hair:'#1f1a19',front:'crop',beard:1,top:'#7d2f35',collar:1}},
+ {n:'Priya S.',st:4,q:'Quiet enough for 6 am smoothies.',p:'A',w:1,t:'2:11',f:{bg:'#d8c7cf',skin:'#b97a50',hair:'#231a1c',back:'bun',front:'part',top:'#c98a2b',ring:'#f0d27a'}},
+ {n:'Owen K.',st:5,q:'Does soup, does salsa. No complaints.',p:'B',w:1,t:'2:16',f:{bg:'#bfd0da',skin:'#f0c8a6',hair:'#b5622e',front:'short',beard:1,top:'#3e5a45'}},
+ {n:'Lena M.',st:5,q:'Easy to clean, which is all I ask.',p:'A',w:1,t:'2:20',f:{bg:'#e3bfa9',skin:'#f1cfb2',hair:'#d8b25c',back:'bob',front:'fringe',top:'#37456b'}},
+ {n:'Hugo B.',st:4,q:'Third blender I’ve owned. First good one.',p:'A',w:1,t:'2:23',f:{bg:'#cfd9d8',skin:'#d9a47c',hair:'#8b8d8c',front:'short',specs:1,top:'#5a4a3e',collar:1}},
+ {n:'Yuki A.',st:5,q:'Looks nice on the counter and works.',p:'B',w:1,t:'2:27',f:{bg:'#d5cba6',skin:'#ecc5a0',hair:'#1f1f24',back:'bob',front:'fringe',specs:1,top:'#a9483c'}},
+ {n:'Carla V.',st:5,q:'My kids make their own shakes now.',p:'B',w:2,t:'2:31',f:{bg:'#b9cdc5',skin:'#c98f66',hair:'#3a231b',back:'curl',top:'#e0b04c',ring:'#b5121f'}},
+ {n:'Ben W.',st:5,q:'Arrived fast. Strong motor.',p:'C',w:2,t:'2:38',f:{bg:'#ddc3b2',skin:'#efc3a0',hair:'#5a3b26',front:'sides',cap:'#2f5b86',top:'#8a9a6a'}},
+ {n:'Amara O.',st:5,q:'Frozen fruit is no problem at all.',p:'C',w:2,t:'2:42',f:{bg:'#e9d6a6',skin:'#6f4430',hair:'#191416',back:'curl',top:'#2f7a72',ring:'#e9c35a'}},
+ {n:'June M.',fam:1,p:'D',w:3,t:'Sat',f:{bg:'#c4d3df',skin:'#cf9a70',hair:'#4a2c1f',back:'tail',front:'part',top:'#96505f'}},
+ {n:'Theo M.',fam:1,p:'E',w:3,t:'Mon',f:{bg:'#dccfb4',skin:'#a86f49',hair:'#2a1d1a',front:'short',top:'#54708a',collar:1}},
+ {n:'Stig L.',st:4,q:'Replaced my old one. Glad I did.',p:'C',w:2,t:'2:47',f:{bg:'#c9cfc0',skin:'#f3d2b8',hair:'#e3cf9a',front:'part',tash:1,top:'#23313a'}},
+ {n:'Rosa P.',st:5,q:'Simple buttons. Does the job.',p:'C',w:2,t:'2:53',f:{bg:'#e0c0c0',skin:'#dba982',hair:'#a9abab',back:'bun',front:'part',specs:1,top:'#5b4a78'}},
+ {n:'Ada M.',fam:1,p:'F',w:3,t:'Thu',f:{bg:'#ead9a2',skin:'#bd845b',hair:'#3a221a',back:'buns',front:'fringe',top:'#3f8074'}},
+ {n:'Walt M.',fam:1,p:'G',w:3,t:'Sun',f:{bg:'#c9d6cd',skin:'#d2a07a',hair:'#c9cbc8',front:'sides',tash:1,specs:1,top:'#6a5a45',collar:1}}];
+var RING=FOLK.filter(function(p){return !p.fam;}),r0=rng(5);
+function tilt(k){return ((r0()-.5)*k).toFixed(2);}
+
+/* ---- 1. Reviews ---- */
+var STAR='M8 0l2.4 5.2 5.6.6-4.200 3.800 1.200 5.600L8 12.300 3 15.200l1.200-5.600L0 5.800l5.600-.6z';
+RING.forEach(function(p){
+  var li=el('li','paper review'),w=el('div','who');li.style.setProperty('--r',tilt(3.200)+'deg');li.appendChild(el('i','pin'));
+  w.appendChild(face(p.f));w.appendChild(el('b','',p.n));
+  var s=sv('svg',{'class':'stars',viewBox:'0 0 88 16',role:'img','aria-label':p.st+' out of 5 stars'});
+  for(var i=0;i<5;i++)sv('path',{d:STAR,transform:'translate('+i*18+' 0)',fill:i<p.st?'#a86400':'#d3d6d2'},s);
+  w.appendChild(s);li.appendChild(w);li.appendChild(el('p','',p.q));$('#reviews').appendChild(li);
+});
+
+/* ---- 2. Torn newsprint edge ---- */
+(function(){
+  var r=rng(3),b=[],n=70,x;for(var i=n;i>=0;i--){x=i/n*100;b.push(x.toFixed(2)+'% calc(100% - '+(r()*9+(i%7===0?6:0)).toFixed(1)+'px)');}
+  $('.press').style.clipPath='polygon(0 0,100% 0,'+b.join(',')+')';
+})();
+
+/* ---- 3. The board ---- */
+(function(){
+  var C=[
+   {k:'p',b:'Same phone',e:[[4,0],[0,5],[5,1],[1,2],[6,3],[3,7],[8,13],[13,12],[12,9]],f:[],i:'<path d="M17 5h24q4 0 4 4v40q0 4-4 4H17q-4 0-4-4V9q0-4 4-4z" fill="#1d2427"/><path d="M17 11h24v32H17z" fill="#bcd3d6"/><path d="M29 11h12v32z" fill="#e3eeee"/><circle cx="29" cy="48" r="2" fill="#fffefa"/>'},
+   {k:'w',b:'Same network',e:[[0,1],[1,4],[4,5],[5,6],[6,2],[2,3],[7,9],[9,8],[8,12],[9,13]],f:[[10,11],[11,15],[15,14],[14,10]],i:'<path d="M12 36V13M46 36V13" stroke="#1d2427" stroke-width="4" stroke-linecap="round"/><path d="M5 34h48v15H5z" fill="#1d2427"/><path d="M12 41h5m5 0h5" stroke="#bcd3d6" stroke-width="4"/><path d="M20 23q9-8 18 0M24.500 28.500q4.500-4 9 0" fill="none" stroke="#b5121f" stroke-width="3" stroke-linecap="round"/>'},
+   {k:'t',b:'Same hour',e:[[0,6],[1,7],[4,2],[5,3],[9,6],[8,5],[4,9],[8,12],[9,13]],f:[],i:'<circle cx="29" cy="29" r="24" fill="#1d2427"/><circle cx="29" cy="29" r="19" fill="#fffefa"/><path d="M29 29L43.500 22A16 16 0 0 0 41 17z" fill="#b5121f"/><path d="M29 14v15l11-6" fill="none" stroke="#1d2427" stroke-width="3.500" stroke-linecap="round"/><path d="M13 29h3M42 29h3M29 42v3" stroke="#1d2427" stroke-width="2"/>'}];
+  var SAY={
+   '':'Sixteen accounts, and nothing odd about any of them. Pick a clue.',
+   p:'Twelve accounts, but only three phones. Five of these “people” wrote their reviews on the same one.',
+   w:'Two networks cover all twelve reviewers. But look bottom right: the Marlows are a real family, and they share Wi-Fi too. Is that enough to accuse them?',
+   t:'Twelve reviews in one hour on a Tuesday afternoon. It could be a sale. It isn’t proof yet.',
+   pw:'Phones and networks tie all twelve into one group. The Marlows share their home Wi-Fi, but each has their own phone.',
+   pt:'Three phones, twelve reviews, one hour. Something still has to connect the three phones.',
+   wt:'All twelve posted in the same hour, on two networks. The Marlows share Wi-Fi, but were online on different days.',
+   pwt:'Case closed. Twelve accounts, three phones, two networks, one hour: one ring. The Marlows share Wi-Fi and nothing else, so they’re in the clear.'};
+  var on={},ul=$('#people'),svg=$('#strings'),wall=$('#wall'),pins=[];
+  FOLK.forEach(function(p){
+    var li=el('li','paper person'),L=el('ul');li.style.setProperty('--r',tilt(5)+'deg');li.style.setProperty('--x',tilt(16)+'px');li.style.setProperty('--y',tilt(14)+'px');
+    var pin=el('i','pin');pins.push(pin);li.appendChild(pin);li.appendChild(face(p.f));
+    var d=el('div');d.appendChild(el('b','',p.n));p.li=C.map(function(c){var x=el('li');x.dataset.k=c.k;L.appendChild(x);return x;});d.appendChild(L);li.appendChild(d);ul.appendChild(li);
+  });
+  C.forEach(function(c){
+    var b=el('button','clue');b.type='button';b.innerHTML='<svg viewBox="0 0 58 58" aria-hidden="true">'+c.i+'</svg>';
+    var t=el('span');t.appendChild(el('b','',c.b));c.sm=el('small');t.appendChild(c.sm);b.appendChild(t);$('#clues').appendChild(b);c.btn=b;
+    b.addEventListener('click',function(){on[c.k]=!on[c.k];show();});
+    c.g=[[c.e,''],[c.f,'fam']].map(function(x){var g=sv('g',{'class':x[1]},svg);
+      x[0].forEach(function(e,i){[['sh'],['s']].forEach(function(q){var pa=sv('path',{'class':q[0],pathLength:1},g);pa.style.setProperty('--i',i);pa._e=e;pa._q=q[0];});});return g;});
+  });
+  function draw(){
+    var o=svg.getBoundingClientRect();if(!o.width)return;
+    var at=pins.map(function(p){return mid(p,o);});
+    $$('path',svg).forEach(function(p){var a=at[p._e[0]],b=at[p._e[1]],d=p._q==='sh';p.setAttribute('d',d?sag({x:a.x+2,y:a.y+4},{x:b.x+2,y:b.y+4},.085):sag(a,b,.06));});
+  }
+  function show(){
+    var key=C.map(function(c){return on[c.k]?c.k:'';}).join(''),done=key==='pwt';
+    C.forEach(function(c,ci){
+      c.btn.setAttribute('aria-pressed',!!on[c.k]);c.sm.textContent=on[c.k]?'Pulled':'Pull this';
+      c.g.forEach(function(g){g.classList.toggle('on',!!on[c.k]);});
+      FOLK.forEach(function(p){var x=p.li[ci],v={p:'Phone '+p.p,w:'Wi-Fi '+p.w,t:p.fam?p.t+'day':'Tue '+p.t}[c.k];
+        if(c.k==='t'&&p.fam)v={Sat:'Saturday',Mon:'Monday',Thu:'Thursday',Sun:'Sunday'}[p.t];
+        x.textContent=on[c.k]?v:{p:'Phone ?',w:'Wi-Fi ?',t:'Time ?'}[c.k];x.className=on[c.k]?'k'+(p.fam&&c.k!=='w'?'':' r'):'';});
+    });
+    svg.classList.toggle('solved',done);$('#finding').textContent=SAY[key];$('#again').style.visibility=key?'visible':'hidden';
+  }
+  $('#again').addEventListener('click',function(){on={};show();C[0].btn.focus();});
+  show();draw();new ResizeObserver(draw).observe(wall);if(document.fonts)document.fonts.ready.then(draw);
+})();
+
+/* ---- 4. Verdict sheets. Counts from docs/eval_results.json ---- */
+(function(){
+  var MAN='M7.500 0a4.200 4.200 0 0 1 0 8.400a4.200 4.200 0 0 1 0-8.400zM0 20c0-7 2-10 7.500-10S15 13 15 20z';
+  function man(p,x,y,hot){return sv('path',{d:MAN,transform:'translate('+x+' '+y+')',fill:hot?RED:'#fffefa',stroke:hot?RED:'#5d686c','stroke-width':1.300},p);}
+  [['Checking accounts one by one',10,'439 of 4,344 flagged','10.1%',46,'439 of 945','46.5%',33,'3,905 of 11,806','33.1%'],
+   ['Checking groups',67,'717 of 1,063 flagged','67.5%',76,'717 of 945','75.9%',3,'346 of 11,806','2.9%']].forEach(function(m,k){
+    var a=el('article','paper sheet');a.appendChild(el('i','pin'+(k?'':' b')));
+    var t=el('p','type top');t.appendChild(el('b','',m[0]));t.appendChild(document.createTextNode(' · synthetic data'));a.appendChild(t);
+    var h=el('h3');h.appendChild(document.createTextNode('Out of every 100 accounts flagged, about '));h.appendChild(el('em','red',String(m[1])));h.appendChild(document.createTextNode(' were really abusive.'));a.appendChild(h);
+    var s=sv('svg',{'class':'crowd',viewBox:'-1 -1 477 137','aria-hidden':'true'},a);
+    for(var i=0;i<100;i++)man(s,(i%20)*24,Math.floor(i/20)*28,i<m[1]);
+    var key=el('p','key type');[['Abusive',1],['Normal, wrongly flagged',0]].forEach(function(q){var sp=el('span'),v=sv('svg',{viewBox:'-1 -1 17 22','aria-hidden':'true'},sp);man(v,0,0,q[1]);sp.appendChild(document.createTextNode(q[0]));key.appendChild(sp);});a.appendChild(key);
+    var dl=el('dl','exact');
+    [['Flagged accounts that were abusive',m[2],m[3]],['Caught about '+m[4]+' of every 100 abusive accounts',m[5],m[6]],['Wrongly flagged about '+m[7]+' of every 100 normal accounts',m[8],m[9]]].forEach(function(q){
+      var d=el('div'),dt=el('dt','',q[0]);dt.appendChild(el('small','',q[1]));d.appendChild(dt);d.appendChild(el('dd','',q[2]));dl.appendChild(d);});
+    a.appendChild(dl);$('#sheets').appendChild(a);
+  });
+})();
+
+/* ---- 5. Two mistakes ---- */
+(function(){
+  var fam=FOLK.filter(function(p){return p.fam;}),ring=[FOLK[3],FOLK[2],FOLK[8],FOLK[13]];
+  function pic(id,who,hubs){
+    var s=$(id),xs=[70,210,350,490];
+    who.forEach(function(p,i){var f=face(p.f);f.setAttribute('x',xs[i]-43);f.setAttribute('y',10);f.setAttribute('width',86);f.setAttribute('height',86);sv('rect',{x:xs[i]-48,y:5,width:96,height:96,fill:'#fff',stroke:'#c4cac8'},s);s.appendChild(f);});
+    hubs.forEach(function(h){xs.forEach(function(x){var a={x:x+h[3],y:101},b={x:h[0],y:176};sv('path',{'class':'sh',d:sag({x:a.x+2,y:a.y+3},{x:b.x+2,y:b.y+3},.05)},s);var p=sv('path',{'class':'s',d:sag(a,b,.05)},s);if(!h[2])p.style.stroke='#1f418c';});});
+    hubs.forEach(function(h){sv('rect',{x:h[0]-88,y:172,width:176,height:52,fill:h[2]?'#fffefa':'#eccf8e',stroke:INK,'stroke-width':1.500},s);sv('text',{x:h[0],y:206},s,h[1]);sv('circle',{cx:h[0],cy:174,r:6,fill:h[2]?RED:'#1f418c'},s);});
+    hubs.forEach(function(h){xs.forEach(function(x){sv('circle',{cx:x+h[3],cy:101,r:4,fill:h[2]?RED:'#1f418c'},s);});});
+  }
+  pic('#w-family',fam,[[160,'One Wi-Fi',0,-12],[400,'One tablet',1,12]]);
+  pic('#w-ring',ring,[[280,'One Wi-Fi',0,0]]);
+})();
+
+/* ---- 6. Section menu ---- */
+(function(){
+  var links=$$('.menu a'),bar=$('.menu'),parts=links.map(function(a){return $(a.getAttribute('href'));}),last=-1;
+  function mark(){
+    var at=-1;parts.forEach(function(p,i){if(p.getBoundingClientRect().top<innerHeight*.4)at=i;});
+    if(at===last)return;last=at;
+    links.forEach(function(a,i){if(i===at){a.setAttribute('aria-current','true');var u=$('ul',bar);u.scrollLeft=a.offsetLeft-u.clientWidth/2+a.offsetWidth/2;}else a.removeAttribute('aria-current');});
+  }
+  addEventListener('scroll',mark,{passive:true});mark();
+})();
+
+/* Output of `abuse-detection demo` (seed 7): group score, three signals, each account's own score */
+var G={ring:{score:67.13,sig:[1,.5506,.4633],acc:[7.8,7.3,13.9,12.1,21.8,12,28.9,21.7]},office:{score:9.57,sig:[0,0,.287],acc:[14.1,11.1,14.9,26.9,14.7,.4,8.5,1.9,12.4,5.2,40.2,5.3,2.2]},family:{score:10.61,sig:[0,0,.3184],acc:[3.6,28.9,11,10.1]},careful:{score:20.61,sig:[0,0,.6184]},tablet:{score:60.8,sig:[1,.5,.3241]}},
+  SOLO=[14.6,5.2,.9,9,33.6,3.2,20.5,7.8,27.2,6.7,3,4,16.3,22.7,17.2,24.3],CUT=25;
+
+/* ---- Accounts alone, then as groups, on one scale ---- */
+(function(){
+  var svg=$('#strip');
+  function draw(){
+    var W=svg.clientWidth;if(!W)return;svg.textContent='';svg.setAttribute('viewBox','0 0 '+W+' 300');
+    var X=function(v){return 12+v/75*(W-24);},R=W<500?5:7,put=[];
+    sv('text',{x:0,y:15,style:'font-weight:700'},svg,'Each account alone');sv('text',{x:0,y:166,style:'font-weight:700'},svg,'The same accounts as groups');
+    [125,258].forEach(function(y){sv('line',{'class':'axis',x1:0,x2:W,y1:y,y2:y},svg);});
+    [0,25,50,75].forEach(function(t){sv('text',{x:X(t),y:280,'text-anchor':t===0?'start':t===75?'end':'middle'},svg,String(t));});
+    var all=G.ring.acc.map(function(a){return [a,1];}).concat(G.office.acc.concat(G.family.acc,SOLO).map(function(a){return [a,0];})).sort(function(a,b){return a[0]-b[0];});
+    all.forEach(function(a){var x=X(a[0]),y=125-R-2;while(put.some(function(p){return Math.hypot(p[0]-x,p[1]-y)<R*2+1;}))y-=2;put.push([x,y]);sv('circle',{cx:x,cy:y,r:R-.7,fill:a[1]?RED:'#fffefa',stroke:a[1]?RED:INK,'stroke-width':1.400},svg);});
+    var c=X(28.9)+R+10,n=W<500?null:sv('text',{x:X(42.500),y:112},svg,'Red: the eight ring accounts');
+    sv('line',{x1:X(CUT),x2:X(CUT),y1:178,y2:258,stroke:INK,'stroke-dasharray':'4 4'},svg);sv('text',{x:X(CUT)+7,y:192},svg,'Flagged from 25 up');
+    [[G.office.score,'Office 9.6',216,0],[G.family.score,'Family 10.6',244,0],[G.ring.score,'Ring 67.1',230,1]].forEach(function(g){
+      sv('circle',{cx:X(g[0]),cy:g[2],r:g[3]?14:9,fill:g[3]?RED:'#fffefa',stroke:g[3]?RED:INK,'stroke-width':1.600},svg);
+      var t=sv('text',{x:g[3]?X(g[0])-22:X(g[0])+14,y:g[2]+5,'text-anchor':g[3]?'end':'start'},svg,g[1]);if(g[3]){t.style.fill=RED;t.style.fontWeight=700;}
+    });
+  }
+  new ResizeObserver(draw).observe(svg);
+})();
+
+/* ---- Three signals ---- */
+(function(){
+  var S=['Shared devices','Breadth','Timing'];
+  var O=[['Ring',G.ring,'Every pair used the same device, and they were active in the same few days.'],
+         ['Careful ring',G.careful,'A real ring, missed. It shares one IP and no devices, so it looks like a family.'],
+         ['Office',G.office,'Thirteen people on one IP, each with their own devices.'],
+         ['Family',G.family,'Four people on one home IP, each with their own phone.'],
+         ['Shared tablet',G.tablet,'Flagged, and wrong. A family of four used the same tablet, so every pair shares a device.']];
+  var pick=$('#pick'),dl=$('#signals'),rows=S.map(function(s){
+    var d=el('div','sig'),m=el('dd','meter');m.setAttribute('aria-hidden','true');m.appendChild(el('i'));
+    d.appendChild(el('dt','',s));var v=el('dd','val');d.appendChild(v);d.appendChild(m);dl.appendChild(d);return [v,m.firstChild];});
+  O.forEach(function(o,i){var l=el('label'),r=el('input');r.type='radio';r.name='group';r.value=i;r.checked=!i;l.appendChild(r);l.appendChild(el('span','',o[0]));pick.appendChild(l);});
+  function show(i){
+    var g=O[i][1],hot=g.score>=CUT;$('#score-panel').classList.toggle('hot',hot);
+    rows.forEach(function(r,k){r[0].textContent=g.sig[k].toFixed(2);r[1].style.width=g.sig[k]*100+'%';});
+    $('#g-score').textContent=g.score.toFixed(1);$('#g-verdict').textContent=hot?'Flagged':'Below the cut-off of '+CUT;$('#g-note').textContent=O[i][2];
+  }
+  pick.addEventListener('change',function(e){show(+e.target.value);});show(0);
+})();
+
+/* ---- Threshold: held-out sweep from docs/eval_results.json. [cut, caught, false alarms, precision, recall, F1, FPR] ---- */
+(function(){
+  var D=[[0,911,4705,0.1622,0.964,0.2777,0.3985],[5,911,4389,0.1719,0.964,0.2918,0.3718],[10,911,3104,0.2269,0.964,0.3673,0.2629],[15,901,1095,0.4514,0.9534,0.6127,0.0927],[20,811,612,0.5699,0.8582,0.685,0.0518],[25,717,346,0.6745,0.7587,0.7141,0.0293],[30,635,235,0.7299,0.672,0.6997,0.0199],[35,628,181,0.7763,0.6646,0.7161,0.0153],[40,628,103,0.8591,0.6646,0.7494,0.0087],[45,595,85,0.875,0.6296,0.7323,0.0072],[50,550,76,0.8786,0.582,0.7002,0.0064],[55,448,60,0.8819,0.4741,0.6167,0.0051],[60,231,24,0.9059,0.2444,0.385,0.002],[65,81,0,1.0,0.0857,0.1579,0.0],[70,36,0,1.0,0.0381,0.0734,0.0],[75,9,0,1.0,0.0095,0.0189,0.0]];
+  var svg=$('#curve'),input=$('#cut'),W=0,now,dp,dr,X=function(t){return 50+t/75*(W-84);},Y=function(v){return 297-v*270;};
+  function draw(){
+    W=svg.clientWidth;if(!W)return;svg.textContent='';svg.setAttribute('viewBox','0 0 '+W+' 340');
+    input.style.marginLeft='34px';input.style.width=(W-52)+'px';
+    [0,.5,1].forEach(function(v){sv('line',{'class':'axis',x1:50,x2:W-34,y1:Y(v),y2:Y(v)},svg);sv('text',{x:42,y:Y(v)+5,'text-anchor':'end'},svg,v*100+'%');});
+    [0,25,50,75].forEach(function(t){sv('text',{x:X(t),y:322,'text-anchor':'middle'},svg,String(t));});
+    sv('line',{x1:X(CUT),x2:X(CUT),y1:Y(1)-4,y2:297,stroke:'#7d888b','stroke-dasharray':'3 5'},svg);
+    [[3,INK,'Precision',9,22],[4,RED,'Recall',9,-12]].forEach(function(c){
+      sv('path',{fill:'none','stroke-width':3,'stroke-linejoin':'round',stroke:c[1],d:D.map(function(d,i){return (i?'L':'M')+X(d[0]).toFixed(1)+' '+Y(d[c[0]]).toFixed(1);}).join('')},svg);
+      var d=D[c[3]],t=sv('text',{x:X(d[0])+6,y:Y(d[c[0]])+c[4]},svg,c[2]);t.style.fill=c[1];t.style.fontWeight=700;
+    });
+    now=sv('line',{y1:Y(1)-4,y2:297,stroke:INK,'stroke-width':1.500},svg);dp=sv('circle',{r:7,fill:INK,stroke:'#fffefa','stroke-width':3},svg);dr=sv('circle',{r:7,fill:RED,stroke:'#fffefa','stroke-width':3},svg);
+    show();
+  }
+  D.forEach(function(d){var tr=el('tr'),th=el('th','',String(d[0]));th.scope='row';tr.appendChild(th);
+    [d[1],d[2].toLocaleString('en-US'),pct(d[3]),pct(d[4]),d[5].toFixed(3),pct(d[6])].forEach(function(v){tr.appendChild(el('td','',String(v)));});$('#c-table').appendChild(tr);});
+  function show(){
+    var d=D[input.value/5];
+    if(now){var x=X(d[0]);now.setAttribute('x1',x);now.setAttribute('x2',x);dp.setAttribute('cx',x);dp.setAttribute('cy',Y(d[3]));dr.setAttribute('cx',x);dr.setAttribute('cy',Y(d[4]));}
+    $('#c-at').textContent='Flag groups scoring '+d[0]+' or more';$('#c-reset').style.visibility=d[0]===CUT?'hidden':'visible';
+    $('#c-tp').textContent=d[1];$('#c-fp').textContent=d[2].toLocaleString('en-US');
+    $('#c-p').textContent=pct(d[3]);$('#c-r').textContent=pct(d[4]);$('#c-f').textContent=d[5].toFixed(3);$('#c-x').textContent=pct(d[6]);
+    input.setAttribute('aria-valuetext',d[0]+': '+d[1]+' of 945 ring accounts caught, '+d[2]+' normal accounts flagged');
+  }
+  input.addEventListener('input',show);
+  $('#c-reset').addEventListener('click',function(){input.value=CUT;show();input.focus();});
+  show();new ResizeObserver(draw).observe(svg);
+})();
+
+/* ---- Pipeline. Every example is from `abuse-detection demo` (seed 7), following account u0198 ---- */
+(function(){
+  var REPO='https://github.com/Raj-Purohith-Arjun/Abuse-Pattern-Detection-Risk-Monitoring-System/blob/main/';
+  var T=[
+   ['Events','One row per action','The raw input. The demo makes up one week of these. Your own log works too, as long as it has the same columns.','src/simulation.py','One of 17,242 rows','user_id     u0198\nip_address  10.150.66.12\ndevice_id   device_ring3-dev1\nsession_id  u0198-s1\naction      login\ntimestamp   2024-01-05 16:54:08\nenforced    0'],
+   ['Features','Rows become numbers','Sums up each account as 14 numbers: how fast it acts, how many networks it uses, how quick its sessions are, and past penalties.','src/features/feature_engineering.py','6 of u0198’s 14 numbers','total_events        20\nsession_count       2\nunique_ip_count     2\nip_entropy          0.993\naction_freq_5m_max  6\nenforcement_rate    0.05'],
+   ['Account score','Is this one odd?','Asks how unusual one account is, from 0 to 100. It blends an isolation forest (55%) with z-scores (45%), both learned from a separate week.','src/detection/anomaly_detection.py','u0198 looks harmless alone','u0198            7.3\naverage normal  13.9\nalert from      70'],
+   ['Ring graph','Who shares what?','Links any two accounts that used the same IP or the same device. Accounts joined by links become one group.','src/detection/cluster_detection.py','One of u0198’s 7 links','u0198 to u0556\nshared_ips        1\nshared_devices    1\ntemporal_overlap  0.86'],
+   ['Ring score','Is this group odd?','Averages three signals over the links in a group: shared devices, breadth and timing. The next section works one out by hand.','src/detection/cluster_detection.py','The group u0198 belongs to','members       8\ndevice_share  1.00\nbreadth       0.55\nsync          0.46\nrisk_score    67.13'],
+   ['Alerts','Tell someone','Raises an alert for groups scoring 25 or more and accounts scoring 70 or more. It drops repeats within 5 minutes, sends at most 60 a minute and retries failed webhooks. The demo sends nothing.','src/alerting/alert_engine.py','The alert for that group','cluster_id        ring-8\ncluster_score     67.13\nnormalised_score  67.13\nthreshold         25.0']];
+  var list=$('#steps'),box=$('.flow'),svg=$('svg',box),panels=$('#panels'),pins=[];
+  var tabs=T.map(function(t,i){
+    var b=el('button','step s'+i);b.type='button';b.id='step-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls','panel-'+i);
+    var p=el('i','pin'+(i===1||i===2?' b':''));pins.push(p);b.appendChild(p);b.appendChild(el('b','',t[0]));b.appendChild(el('span','',t[1]));list.appendChild(b);
+    var d=el('div');d.id='panel-'+i;d.setAttribute('role','tabpanel');d.setAttribute('aria-labelledby',b.id);
+    var l=el('div'),r=el('div'),a=el('a','',t[3]);a.href=REPO+t[3];l.appendChild(el('h4','',t[0]));l.appendChild(el('p','',t[2]));var ap=el('p');ap.appendChild(a);l.appendChild(ap);
+    r.appendChild(el('b','type',t[4]));r.appendChild(el('pre','out',t[5]));d.appendChild(l);d.appendChild(r);panels.appendChild(d);return b;});
+  function open(i,focus){tabs.forEach(function(t,k){t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1;panels.children[k].toggleAttribute('data-off',k!==i);});if(focus)tabs[i].focus();}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){open(i);});
+    t.addEventListener('keydown',function(e){var n=T.length,j={ArrowRight:(i+1)%n,ArrowDown:(i+1)%n,ArrowLeft:(i+n-1)%n,ArrowUp:(i+n-1)%n,Home:0,End:n-1}[e.key];if(j!=null){e.preventDefault();open(j,true);}});});
+  open(0);
+  function draw(){
+    var o=svg.getBoundingClientRect();if(!o.width)return;svg.textContent='';
+    var at=pins.map(function(p){return mid(p,o);});
+    [[0,1],[1,2],[2,5],[0,3,1],[3,4,1],[4,5,1]].forEach(function(e){var a=at[e[0]],b=at[e[1]];
+      sv('path',{'class':'sh',d:sag({x:a.x+2,y:a.y+4},{x:b.x+2,y:b.y+4},.05)},svg);var p=sv('path',{'class':'s',d:sag(a,b,.04)},svg);p.style.strokeWidth=3.2;if(!e[2])p.style.stroke='#1f418c';});
+  }
+  new ResizeObserver(draw).observe(box);
+})();
+
+/* ---- Worked example: three linked accounts and one that isn't ---- */
+(function(){
+  var s=sv('svg',{viewBox:'0 0 330 236'},$('#trio')),P=[['Ana',0,55,8],['Ben',5,185,8],['Cal',6,120,132],['Dev',8,280,132]];
+  P.forEach(function(p){sv('rect',{x:p[2]-36,y:p[3],width:72,height:92,fill:'#fff',stroke:'#c4cac8'},s);var f=face(RING[p[1]].f);f.setAttribute('x',p[2]-31);f.setAttribute('y',p[3]+5);f.setAttribute('width',62);f.setAttribute('height',62);s.appendChild(f);sv('text',{x:p[2],y:p[3]+84},s,p[0]);});
+  [[91,44,149,44],[55,100,100,132],[185,100,140,132]].forEach(function(l){var a={x:l[0],y:l[1]},b={x:l[2],y:l[3]};sv('path',{'class':'s',d:sag(a,b,.05)},s);[a,b].forEach(function(q){sv('circle',{cx:q.x,cy:q.y,r:4,fill:RED},s);});});
+})();
+
+/* ---- Flagged by kind of account, from docs/eval_results.json ---- */
+[['Rings sharing devices',634,282,624],['Rings sharing only networks',311,157,93],['Families',3195,1003,325],['Offices',2011,714,21],['People who share nothing',6600,2188,0]].forEach(function(k){
+  var d=el('div','kind'),n=function(v){return v.toLocaleString('en-US');};d.appendChild(el('b','',k[0]));
+  [[k[2],'','Account-only: '],[k[3],'hot','Ring detection: ']].forEach(function(m){var row=el('div',m[1]),t=el('span'),i=el('i'),v=el('span');i.style.width=m[0]/k[1]*100+'%';t.appendChild(i);v.appendChild(el('span','sr',m[2]));v.appendChild(document.createTextNode(n(m[0])+' of '+n(k[1])));row.appendChild(t);row.appendChild(v);d.appendChild(row);});
+  $('#kinds').appendChild(d);
+});
+
+/* ---- One long thread from section to section, behind the paper ---- */
+(function(){
+  var svg=$('#thread'),main=$('main'),P=$$('[data-pin]').map(function(e){var p=el('i','pin'),h=e.className==='lead';p.style.left=e.dataset.pin+'%';if(h)p.style.top='-24px';e.appendChild(p);return p;});
+  /* Each length starts out of sight, behind the paper of the section before */
+  var from=[['.review:last-child',.5],['.press',.6],['#wall',.72],['.sheet',.7],['.wrong:last-child',.6]].map(function(f){return [$(f[0]),f[1]];});
+  function draw(){var o=main.getBoundingClientRect();svg.textContent='';if(o.width<=1050)return;
+    P.forEach(function(p,i){var r=from[i][0].getBoundingClientRect(),a={x:r.left-o.left+r.width*from[i][1],y:r.bottom-o.top-70},b=mid(p,o);
+      sv('path',{'class':'sh',d:sag({x:a.x+4,y:a.y+8},{x:b.x+4,y:b.y+8},.05)},svg);sv('path',{'class':'s',d:sag(a,b,.05)},svg);});}
+  new ResizeObserver(draw).observe(main);if(document.fonts)document.fonts.ready.then(draw);
+})();
+
+/* ---- Copy ---- */
+$$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+  var pre=$('#'+b.dataset.copy),live=$('#copy-status'),say=function(t){b.textContent=t;live.textContent=t;setTimeout(function(){b.textContent='Copy';live.textContent='';},2000);};
+  var pickAll=function(){var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r);say('Selected');};
+  if(!navigator.clipboard)return pickAll();
+  navigator.clipboard.writeText(pre.textContent).then(function(){say('Copied');},pickAll);
+});});
+})();
+</script>
+</body>
+</html>
