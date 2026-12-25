@@ -330,9 +330,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 4
 <section class="s wrap" id="takeover">
 <div class="split">
 <div class="say">
-<h2>A late worker can’t undo newer work</h2>
-<p>A worker holds a run under a lease, and each new lease gets a higher fencing token. Redis compares that token on every state write and refuses one that is out of date.</p>
-<p class="fine">Two gaps to know about. The scheduler does not re-queue a stalled run, so something has to ask for the second claim. And the token guards run state and checkpoints, not the event log.</p>
+<h2>If a worker dies, another one finishes the run</h2>
+<p>A worker holds a run under a lease and renews it while it works. If the lease expires, an idle worker re-queues the run and one worker resumes it from the last checkpoint. Each new lease gets a higher fencing token, so a late worker can’t undo newer work.</p>
+<p class="fine">Two limits to know about. A run is taken over at most three times, then it fails. And if a worker dies after starting a side effect but before recording the result, the run fails rather than risk doing it twice.</p>
 </div>
 <div class="panel">
 <div class="grid5" id="grid5"></div>
@@ -533,7 +533,7 @@ function newRun(cfg){return {cfg:cfg,status:'queued',halt:null,step:0,tokens:0,t
   var D={steps:20,time:120,tokens:50000,window:6,repeat:3};
   var B=[
     {k:'max_steps',d:'20 steps',what:'Steps taken',lim:'Limit: 20',v:function(r){return r.step/20;},tok:500,sec:4,note:'Checked before each step. Step 20 finishes and is saved, then step 21 never starts.'},
-    {k:'max_wall_clock',d:'120 seconds',what:'Time since the worker started',lim:'Limit: 120 seconds',v:function(r){return r.time/120;},tok:500,sec:17,note:'Checked between steps, not during one. A slow model call can run past the limit, and the run halts as soon as that step is done.'},
+    {k:'max_wall_clock',d:'120 seconds',what:'Time spent running',lim:'Limit: 120 seconds',v:function(r){return r.time/120;},tok:500,sec:17,note:'Checked between steps, not during one. A slow model call can run past the limit, and the run halts as soon as that step is done.'},
     {k:'max_tokens',d:'50,000 tokens',what:'Tokens used',lim:'Limit: 50,000',v:function(r){return r.tokens/50000;},tok:6200,sec:5,note:'Checked right after each model response. The response that goes over still counts, but the tool it asked for does not run.'},
     {k:'loop_detected',d:'3 repeats in 6 calls',what:'Identical calls in the last six',lim:'Limit: 3',v:function(r){return r.same/3;},tok:500,sec:4,same:true,note:'A repeat means the same tool with the same arguments. The third one halts the run before the tool is called again.'}
   ];
@@ -583,12 +583,12 @@ function newRun(cfg){return {cfg:cfg,status:'queued',halt:null,step:0,tokens:0,t
   show(A[1]);
 })();
 
-/* ---- Takeover: apps/worker/src/worker/lease.py ---- */
+/* ---- Takeover: apps/worker/src/worker/lease.py and recovery.py ---- */
 (function(){
   var S=[
     ['Worker 1 claims the run','It takes the lease, and Redis hands it fencing token 1.','fence_token = 1'],
     ['Worker 1 stalls','It stops responding partway through a step, so it stops renewing its 30-second lease.',''],
-    ['The lease expires','Redis drops the lease and the run can be claimed again. The token count stays.',''],
+    ['The lease expires','Redis drops the lease. An idle worker then puts the run back in the queue.',''],
     ['Worker 2 claims the run','It takes a new lease with token 2 and continues from the last checkpoint.','fence_token = 2'],
     ['Worker 1 wakes up and tries to save','Its token is older than the one Redis holds, so the write is refused. Worker 2’s state is untouched.','StaleFenceError: fence 1 < stored fence 2']
   ];
