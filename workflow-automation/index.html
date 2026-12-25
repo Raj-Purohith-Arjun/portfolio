@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Workflow Automation: the invoice that asks too much</title>
+<meta name="description" content="An open-source Python tool that runs multi-step office work and checks every step. By Raj Purohith Arjun.">
+<meta name="author" content="Raj Purohith Arjun">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://raj-purohith-arjun.github.io/portfolio/workflow-automation/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://raj-purohith-arjun.github.io/portfolio/workflow-automation/">
+<meta property="og:title" content="This invoice asks for $450 too much.">
+<meta property="og:description" content="An open-source Python tool that runs multi-step office work and checks every step. By Raj Purohith Arjun.">
+<meta property="og:image" content="https://raj-purohith-arjun.github.io/portfolio/workflow-automation/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sample invoice with its total circled in red. Headline: This invoice asks for $450 too much. Would you have noticed?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="This invoice asks for $450 too much.">
+<meta name="twitter:description" content="An open-source Python tool that runs multi-step office work and checks every step. By Raj Purohith Arjun.">
+<meta name="twitter:image" content="https://raj-purohith-arjun.github.io/portfolio/workflow-automation/og.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fff'/%3E%3Cpath d='M3 10h9l8 12h9' fill='none' stroke='%230b63ce' stroke-width='5'/%3E%3Cpath d='M3 22h9l8-12h9' fill='none' stroke='%2300775a' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff' stroke='%2310151c' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="overpass.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Overpass;src:url(overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Overpass Mono";src:url(overpass-mono.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{
+  --ink:#10151c;--soft:#46505e;--rule:#d9dee6;--paper:#fff;--wash:#f4f6f9;
+  --blue:#0b63ce;--purple:#7a2e9e;--green:#00775a;--amber:#a34f05;--stop:#d0021b;--line:var(--blue);
+  --sans:Overpass,"Helvetica Neue",Arial,sans-serif;--mono:"Overpass Mono",ui-monospace,Menlo,monospace
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 var(--sans);overflow-x:clip}
+h1,h2,h3,p,ol,ul,dl,dd,pre,figure,fieldset,legend{margin:0;padding:0}
+ol,ul{list-style:none}
+fieldset{border:0;min-width:0}
+h1,h2,h3{font-weight:850;letter-spacing:-.015em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,66px)}
+h2{font-size:clamp(32px,4.2vw,52px)}
+h3{font-size:22px}
+a{color:var(--blue);text-underline-offset:.18em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+code,pre{font-family:var(--mono);font-variant-ligatures:none}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;z-index:40;background:var(--ink);color:#fff;padding:10px 16px}
+.skip:focus{top:10px}
+[hidden]{display:none!important}
+
+/* Station signage header */
+.bar{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff}
+.bar::after{content:"";display:block;height:5px;background:linear-gradient(90deg,var(--blue) 25%,var(--purple) 0 50%,var(--green) 0 75%,var(--amber) 0)}
+.bar .wrap{display:flex;align-items:center;gap:22px;min-height:56px}
+.bar a{color:#fff;text-decoration:none;font-size:17px;font-weight:600;white-space:nowrap;padding:12px 0}
+.bar a:hover{text-decoration:underline}
+.bar a:focus-visible{outline-color:#fff}
+.bar .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800}
+.brand svg{flex:none}
+.bar ul{display:flex;gap:18px;margin-left:auto}
+.bar .home{margin-left:auto}
+.bar ul+.home{margin-left:0;border-left:2px solid #4a525e;padding-left:18px}
+
+section{padding:80px 0;border-bottom:1px solid var(--rule)}
+h2{margin-bottom:18px}
+.lede{max-width:62ch;font-size:20px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px;border:3px solid var(--ink);border-radius:999px;background:#fff;font-weight:750;line-height:1.1;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--wash)}
+.btn.main{background:var(--ink);color:#fff}
+.btn.main:hover{background:#2a3340}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+
+/* 1. The problem */
+.hero{padding:40px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:64px;align-items:center}
+.what{max-width:40ch;color:var(--soft);margin-bottom:32px;font-size:22px;line-height:1.45}
+.hero h1{font-size:clamp(38px,4.6vw,62px);margin-bottom:22px}
+.paper{background:#fff;border:1px solid #c9cfd8;box-shadow:0 2px 4px #10151c14,0 24px 50px -18px #10151c45;padding:34px 34px 26px}
+.paper header{display:flex;justify-content:space-between;gap:16px;border-bottom:4px solid var(--ink);padding-bottom:14px}
+.paper .word{font-size:34px;font-weight:850;letter-spacing:.04em}
+.paper dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:16px 0 22px;font-size:17px}
+.paper dt{color:var(--soft)}
+.paper table{width:100%;border-collapse:collapse;font:400 17px/1.4 var(--mono)}
+.paper th{text-align:left;font-size:17px;color:var(--soft);border-bottom:1px solid var(--ink);padding:0 0 6px}
+.paper td{padding:11px 0;border-bottom:1px solid var(--rule)}
+.paper th+th,.paper td+td{text-align:right}
+.paper tfoot td{border:0;font-weight:700;font-size:21px;padding-top:18px}
+.total{position:relative;display:inline-block;padding:2px 4px}
+.total svg{position:absolute;inset:-12px -16px;width:calc(100% + 32px);height:calc(100% + 24px);overflow:visible;pointer-events:none}
+.pen{fill:none;stroke:var(--stop);stroke-width:3;stroke-linecap:round}
+.redline{min-height:58px;margin-top:6px;text-align:right;color:var(--stop);font-weight:800;font-size:22px;transform:rotate(-1.5deg)}
+.redline span{display:block;font-size:17px}
+.checked .pen{stroke-dasharray:1;animation:draw .8s ease-out both}
+.paper:not(.checked) .pen{display:none}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* 2. Why it matters */
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px}
+.why p{font-size:clamp(21px,2.2vw,28px);line-height:1.4;max-width:46ch}
+.why p+p{margin-top:18px;font-weight:800}
+
+/* 3. Watch it */
+.watch{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:56px;margin-top:32px;align-items:start}
+.watch>*{min-width:0}
+.form{border:3px solid var(--ink);border-radius:14px;padding:20px;display:grid;gap:14px}
+.form h3{font-size:20px}
+.form label,.form summary,.form legend{font-size:17px;font-weight:700}
+.form label{display:grid;gap:4px}
+.form summary{cursor:pointer;min-height:40px;line-height:40px}
+.form input{width:100%;min-height:44px;padding:6px 10px;border:2px solid #737d8c;border-radius:8px;font:400 17px/1.2 var(--mono);background:#fff}
+.more{display:grid;gap:12px;padding-top:6px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;margin-top:8px}
+.item button{border:2px solid var(--ink);border-radius:8px;background:#fff;font-weight:800}
+.small{min-height:44px;font-size:17px;padding:0 18px}
+.wrong{border:0;padding:0;margin-top:22px}
+.wrong legend{font-weight:800;margin-bottom:4px}
+.wrong label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.wrong input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.verdict{font-size:30px;font-weight:850;line-height:1.15;min-height:1.15em;margin:0 0 18px}
+.verdict.stop{color:var(--stop)}
+.verdict.pass{color:var(--green)}
+.line{position:relative;margin-top:24px}
+#map{position:absolute;inset:0 auto 0 0;width:96px}
+#map svg{display:block;overflow:visible}
+.edge{fill:none;stroke:var(--blue);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.stn .dot{fill:#fff;stroke:var(--ink);stroke-width:5}
+.stn path{display:none;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.stn.pass .dot{fill:var(--blue);stroke:var(--blue)}
+.stn.fail .dot{fill:var(--stop);stroke:var(--stop)}
+.stn.wait .dot{stroke-dasharray:5 4}
+.stn.pass .tick,.stn.fail .cross{display:block}
+.stn.wait .hold{display:block;stroke:var(--ink)}
+.steps li{padding:0 0 22px 104px;min-height:92px}
+.steps b{display:block;font-size:20px;line-height:32px}
+.steps p{max-width:56ch;color:var(--soft)}
+.steps .pass p,.steps .wait p{color:var(--ink)}
+.steps .fail p{color:var(--stop);font-weight:700}
+.steps .row{margin-top:10px}
+
+/* 4. How it works */
+.arch{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:36px}
+.arch li{position:relative;padding:52px 14px 24px 0}
+.arch li::before{content:"";position:absolute;left:0;right:0;top:11px;height:11px;background:var(--blue)}
+.arch li:last-child::before{right:auto;width:20px}
+.arch li::after{content:"";position:absolute;left:0;top:0;width:33px;height:33px;border-radius:50%;background:#fff;border:6px solid var(--ink)}
+.arch li.two::after{box-shadow:38px 0 0 -6px #fff,38px 0 0 0 var(--ink)}
+.arch h3,.state h3{font-size:20px;margin-bottom:8px}
+.arch .plain,.state .plain{font-weight:750;line-height:1.35;margin-bottom:10px}
+.tech{font-size:15px;line-height:1.5;color:var(--soft)}
+.arch code,.state code{display:block;margin-top:10px;font-size:14px;overflow-wrap:anywhere}
+.state{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px 28px;align-items:start;background:var(--ink);color:#fff;border-radius:14px;padding:22px 26px}
+.state .tech{color:#d9dee6}
+.state code{margin:0 0 0}
+.stack{margin-top:24px;max-width:90ch}
+
+/* 5. Different */
+.compare{width:100%;border-collapse:collapse;margin-top:28px;text-align:left}
+.compare th,.compare td{padding:16px 22px 16px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.compare thead th{border-bottom:3px solid var(--ink)}
+.compare tr>:last-child{background:var(--wash);padding-left:18px;font-weight:750}
+
+/* 6. Uses */
+.use{margin-top:48px;border-top:10px solid var(--line);padding-top:20px}
+.use h3{margin-bottom:14px;font-size:28px}
+.use b{display:block}
+.contract{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:34px}
+.contract ul{list-style:disc;padding-left:20px}
+.onboard{max-width:760px;margin-left:auto}
+.onboard dl div{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.onboard dt{font-weight:800}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin-bottom:12px;font-size:clamp(26px,3.6vw,44px);font-weight:850;color:var(--amber)}
+.sum small{font-size:18px;color:var(--ink);font-weight:700}
+.nightly p{max-width:70ch}
+.fits{margin-top:56px;font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1.3;max-width:40ch}
+
+/* 7. Run it */
+.run{max-width:860px}
+pre{background:var(--wash);border-radius:12px;padding:62px 18px 18px;font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.code{position:relative;margin:0 0 20px}
+.code button{position:absolute;top:10px;right:10px}
+.run p+p{margin-top:10px}
+footer{padding:28px 0 40px;color:var(--soft);font-size:17px}
+
+@media(max-width:1100px){
+  .arch{grid-template-columns:1fr}
+  .arch li{padding:0 0 30px 72px}
+  .arch li::before{left:11px;right:auto;top:0;bottom:0;width:11px;height:auto}
+  .arch li:last-child::before{width:11px;bottom:auto;height:20px}
+  .arch li.two::after{box-shadow:22px 0 0 -6px #fff,22px 0 0 0 var(--ink)}
+  .state{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .bar ul{display:none}
+  .bar ul+.home{margin-left:auto;border:0;padding-left:0}
+  .hero .wrap,.why,.watch,.contract{grid-template-columns:minmax(0,1fr);gap:30px}
+}
+@media(max-width:760px){
+  .compare thead{display:none}
+  .compare,.compare tbody,.compare tr,.compare th,.compare td{display:block}
+  .compare tbody th{padding:22px 0 4px;border:0;font-size:21px}
+  .compare td{padding:8px 0}
+  .compare td::before{content:attr(data-of);display:block;font-weight:400;color:var(--soft);font-size:17px}
+  .compare tr>:last-child{padding:10px 14px}
+}
+@media(max-width:560px){
+  section{padding:52px 0}
+  .bar .wrap{width:calc(100% - 24px);gap:10px}
+  .bar a{font-size:15px}
+  .bar .brand{gap:8px;font-size:16px}
+  .brand svg{width:26px;height:26px}
+  .what{font-size:19px}
+  .hero{padding-top:28px}
+  .paper{padding:22px 18px}
+  .paper .word{font-size:26px}
+  .steps li{padding-left:90px}
+  #map{width:84px}
+  .item{grid-template-columns:minmax(0,1fr) 44px}
+  .item input:first-child{grid-column:1/-1}
+  .onboard dl div{grid-template-columns:1fr;gap:2px}
+  pre{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation:none!important;transition:none!important}
+}
+@media(max-width:350px){
+  .bar .brand,.bar .home{font-size:14px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <nav class="wrap" aria-label="Page">
+    <a class="brand" href="#main">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M3 10h9l8 12h9" fill="none" stroke="#0b63ce" stroke-width="5"/><path d="M3 22h9l8-12h9" fill="none" stroke="#00775a" stroke-width="5"/><circle cx="16" cy="16" r="6" fill="#fff" stroke="#10151c" stroke-width="3"/></svg>
+      <span>Agentic Workflow Automation</span>
+    </a>
+    <ul>
+      <li><a href="#problem">The problem</a></li>
+      <li><a href="#watch">Watch it</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#uses">Uses</a></li>
+    </ul>
+    <a class="home" href="../">Portfolio</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" id="problem" aria-labelledby="problem-h">
+  <div class="wrap">
+    <div>
+      <h1 id="problem-h">This invoice asks for $450 too much. Would you have noticed?</h1>
+      <p class="what">An open-source Python tool that runs multi-step office work and checks every step.</p>
+      <a class="btn main" href="https://github.com/Raj-Purohith-Arjun/Agentic-Workflow-Automation-System-" target="_blank" rel="noopener noreferrer">View on GitHub<span class="sr">, opens in a new tab</span></a>
+    </div>
+    <div>
+      <article class="paper" id="paper" aria-label="Invoice INV-1043">
+        <header><p class="word">INVOICE</p><p><b>INV-1043</b></p></header>
+        <dl>
+          <dt>From</dt><dd>Example Supplies Ltd</dd>
+          <dt>Order</dt><dd>PO-7781</dd>
+          <dt>Pay by</dt><dd>31 January 2027</dd>
+        </dl>
+        <table>
+          <thead><tr><th scope="col">Item</th><th scope="col">USD</th></tr></thead>
+          <tbody>
+            <tr><td>Docking stations</td><td>2,400.00</td></tr>
+            <tr><td>Monitors</td><td>1,750.00</td></tr>
+            <tr><td>Delivery and setup</td><td>350.00</td></tr>
+          </tbody>
+          <tfoot><tr><td>Total due</td><td><span class="total">4,950.00<svg viewBox="0 0 140 56" preserveAspectRatio="none" aria-hidden="true"><path class="pen" pathLength="1" d="M22 10C60-3 132 3 135 27S96 55 58 52S2 42 6 27S30 7 92 7"/></svg></span></td></tr></tfoot>
+        </table>
+        <p class="redline" id="redline" role="status"></p>
+        <button type="button" class="btn small" id="check">Check the sum</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="why-h">
+  <div class="wrap why">
+    <h2 id="why-h">Why it matters</h2>
+    <div>
+      <p>Paying one invoice takes several small jobs: reading it, finding the seller, finding the order, checking the sum, getting a yes and recording it.</p>
+      <p>A mistake in one gets carried into the next.</p>
+    </div>
+  </div>
+</section>
+
+<section id="watch" aria-labelledby="watch-h">
+  <div class="wrap">
+    <h2 id="watch-h">Watch it get caught</h2>
+    <p class="lede">Here is the same invoice going through the tool. Change its numbers and send it again if you like.</p>
+    <noscript><p class="lede">This demonstration needs JavaScript.</p></noscript>
+    <div class="watch">
+      <div>
+        <form class="form" id="form" aria-labelledby="form-h">
+          <h3 id="form-h">The invoice</h3>
+          <div id="items" role="group" aria-label="Line items"></div>
+          <div><button type="button" class="btn small" id="add">Add a line</button></div>
+          <label>Total<input name="total_amount" inputmode="decimal" autocomplete="off"></label>
+          <details>
+            <summary>Other fields</summary>
+            <div class="more">
+              <label>Invoice number<input name="invoice_number" autocomplete="off"></label>
+              <label>Seller id<input name="vendor_id" autocomplete="off"></label>
+              <label>Currency<input name="currency" autocomplete="off"></label>
+              <label>Pay-by date<input name="due_date" autocomplete="off"></label>
+            </div>
+          </details>
+          <div class="row"><button type="submit" class="btn small" id="send">Send the invoice</button><button type="button" class="btn small" id="reset">Start over</button></div>
+        </form>
+        <fieldset class="wrong" id="trouble">
+          <legend>Make something else go wrong</legend>
+          <label><input type="radio" name="trouble" value="" checked>Nothing</label>
+          <label><input type="radio" name="trouble" value="retry">A service fails for a moment</label>
+          <label><input type="radio" name="trouble" value="crash">The computer crashes midway</label>
+        </fieldset>
+      </div>
+      <div>
+        <p class="verdict" id="verdict" role="status" tabindex="-1"></p>
+        <div class="row" id="next"></div>
+        <div class="line"><div id="map" aria-hidden="true"></div><ol class="steps" id="steps"></ol></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h">How it works</h2>
+    <p class="lede">What you just watched, part by part, with the file that does each job.</p>
+    <ol class="arch">
+      <li><h3>Goal</h3><p class="plain">You say what you need done.</p><p class="tech">A sentence in plain English.</p><code>workflows/<wbr>definitions.py</code></li>
+      <li><h3>Planner</h3><p class="plain">Breaks the goal into steps.</p><p class="tech">Builds a dependency graph (which step waits for which). Uses an OpenAI model, or fixed plans offline.</p><code>agents/<wbr>planning_agent.py</code></li>
+      <li><h3>Plan check</h3><p class="plain">Rejects a plan that cannot work.</p><p class="tech">Looks for circular or missing dependencies, unknown tools and repeated step numbers.</p><code>workflows/<wbr>plan_check.py</code></li>
+      <li class="two"><h3>Parallel steps</h3><p class="plain">Does two lookups at once.</p><p class="tech">Runs steps that do not depend on each other at the same time, each on its own thread.</p><code>workflows/<wbr>engine.py</code></li>
+      <li><h3>Rules</h3><p class="plain">Checks the sum.</p><p class="tech">Fixed code decides standard rules like this one. Only custom rules go to the AI model.</p><code>tools/<wbr>data_validator.py</code></li>
+      <li><h3>Approval</h3><p class="plain">Asks a person.</p><p class="tech">Pauses and saves the run until someone answers.</p><code>workflows/<wbr>engine.py</code></li>
+      <li><h3>Result</h3><p class="plain">Keeps a record.</p><p class="tech">Every event can be exported as JSON, a text format other programs read.</p><code>demos.py</code></li>
+    </ol>
+    <div class="state">
+      <h3>Saved state</h3>
+      <p class="plain">Picks up where it stopped.</p>
+      <p class="tech">Resumes without rerunning finished steps. A step that was cut off runs again. <code>workflows/<wbr>state.py</code></p>
+    </div>
+    <p class="stack"><b>Built with</b> Python 3.11 or newer, the OpenAI API, Pydantic, httpx, Tenacity, jsonschema and Rich, and tested with pytest.</p>
+  </div>
+</section>
+
+<section aria-labelledby="diff-h">
+  <div class="wrap">
+    <h2 id="diff-h">How it is different</h2>
+    <p class="lede">A fixed script does the same steps every time. An AI agent decides its own steps.</p>
+    <table class="compare">
+      <thead><tr><td></td><th scope="col">Fixed script</th><th scope="col">AI agent with no checks</th><th scope="col">This project</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Handles a new goal</th><td data-of="Fixed script">No, someone rewrites it</td><td data-of="AI agent with no checks">Yes</td><td data-of="This project">Yes, with an OpenAI API key (a paid access code) and suitable tools</td></tr>
+        <tr><th scope="row">Checks each result</th><td data-of="Fixed script">Only if you build it</td><td data-of="AI agent with no checks">No</td><td data-of="This project">Yes: errors, plus the rules set for that step</td></tr>
+        <tr><th scope="row">Stops before damage</th><td data-of="Fixed script">Only if you build it</td><td data-of="AI agent with no checks">No</td><td data-of="This project">Yes, when a check fails</td></tr>
+        <tr><th scope="row">Asks a person</th><td data-of="Fixed script">Only if you build it</td><td data-of="AI agent with no checks">Only if you build it</td><td data-of="This project">Yes, where the plan says to</td></tr>
+        <tr><th scope="row">Continues after a crash</th><td data-of="Fixed script">Only if you build it</td><td data-of="AI agent with no checks">Only if you build it</td><td data-of="This project">Yes, once someone restarts it</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="uses" aria-labelledby="uses-h">
+  <div class="wrap">
+    <h2 id="uses-h">Where it can be used</h2>
+    <p class="lede">Three more jobs come ready to run.</p>
+
+    <article class="use" style="--line:var(--purple)">
+      <h3>Contract review</h3>
+      <div class="contract">
+        <p><b>Goes in</b>A contract’s key terms, written as labelled lines.</p>
+        <div><b>Gets checked</b><ul>
+          <li>The type of contract and who it is between are stated</li>
+          <li>The start date is a date</li>
+          <li>The law is that of England and Wales, or Delaware</li>
+          <li>A limit on liability (the most one side can owe) is stated</li>
+          <li>Notice to end it is at least 30 days</li>
+        </ul></div>
+        <p><b>Comes out</b>A filed review and a message to the legal team.</p>
+      </div>
+    </article>
+
+    <article class="use onboard" style="--line:var(--green)">
+      <h3>Customer onboarding</h3>
+      <dl>
+        <div><dt>Goes in</dt><dd>An application form with a name and email address.</dd></div>
+        <div><dt>Gets checked</dt><dd>The form is complete. Then identity and credit are checked at the same time: identity must be approved or awaiting review, and the credit score at least 300.</dd></div>
+        <div><dt>Comes out</dt><dd>A new customer account and a welcome message.</dd></div>
+      </dl>
+    </article>
+
+    <article class="use nightly" style="--line:var(--amber)">
+      <h3>Nightly data loads</h3>
+      <p class="sum">3 + 2 → 4 <small>records from two systems, with one repeat removed</small></p>
+      <p>Records from two systems go in. Each system must return something, and the combined batch must have no repeats. Out comes one clean set, loaded into a data warehouse (a central store used for reports), and a note saying how many.</p>
+    </article>
+
+    <p class="fits">It fits work with several steps, clear rules and a real cost if it goes wrong.</p>
+  </div>
+</section>
+
+<section aria-labelledby="run-h">
+  <div class="wrap">
+    <div class="run">
+      <h2 id="run-h">Run it</h2>
+      <div class="code">
+        <pre id="commands">git clone https://github.com/Raj-Purohith-Arjun/Agentic-Workflow-Automation-System-.git
+cd Agentic-Workflow-Automation-System-
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+python main.py</pre>
+        <button type="button" class="btn small" id="copy">Copy</button>
+        <span class="sr" id="copied" role="status"></span>
+      </div>
+      <p>The demos use sample data and simulated services, and the AI planner has not been tested with a live model yet.</p>
+      <p><a href="https://github.com/Raj-Purohith-Arjun/Agentic-Workflow-Automation-System-#readme" target="_blank" rel="noopener noreferrer">Read the README<span class="sr">, opens in a new tab</span></a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><p>Built by Raj Purohith Arjun. Code licensed under Apache 2.0.</p></div></footer>
+
+<script type="application/json" id="runs">{"plan":[{"step_id":1,"name":"read_invoice","depends_on":[]},{"step_id":2,"name":"find_vendor","depends_on":[1]},{"step_id":3,"name":"find_purchase_order","depends_on":[1]},{"step_id":4,"name":"check_invoice","depends_on":[1,2,3]},{"step_id":5,"name":"approve_payment","depends_on":[4]},{"step_id":6,"name":"post_to_erp","depends_on":[5]},{"step_id":7,"name":"notify_approvers","depends_on":[6]}],"rules":[{"field":"invoice_number","rule":"required"},{"field":"vendor_id","rule":"required"},{"field":"total_amount","rule":"min_value","value":0},{"field":"currency","rule":"enum","value":["USD","EUR","GBP","JPY"]},{"field":"due_date","rule":"pattern","value":"[0-9]{4}-[0-9]{2}-[0-9]{2}"},{"field":"line_items","rule":"sum_equals","value":"total_amount"}],"invoice":{"invoice_number":"INV-1043","vendor_id":"V-001","purchase_order":"PO-7781","currency":"USD","due_date":"2027-01-31","line_items":[{"description":"Docking stations","amount":2400},{"description":"Monitors","amount":1750},{"description":"Delivery and setup","amount":350}],"total_amount":4950},"vendor":{"id":"V-001","name":"Example Supplies Ltd"},"resumedKeeping":[1,2,3,4,5]}</script>
+<script>
+'use strict'
+/* rules:start */
+// A port of the five rule types the invoice uses, from tools/data_validator.py.
+function cents(value) {
+  if (typeof value !== 'number') return null
+  const scaled = value * 100
+  if (!Number.isFinite(scaled) || Math.abs(scaled - Math.round(scaled)) >= 1e-6) return null
+  return Math.round(scaled)
+}
+// How Python prints the same value.
+function pyText(value) {
+  if (value === null || value === undefined) return 'None'
+  if (typeof value === 'number' && value !== 0 && Math.abs(value) < 1e-4) {
+    return value.toExponential().replace(/e-(\d)$/, 'e-0$1')
+  }
+  return String(value)
+}
+// What Python's float() would read from a string, or null if it would refuse.
+function pyFloat(text) {
+  const plain = text.trim().replace(/\p{Nd}/gu, (digit) => {
+    let zero = digit.codePointAt(0)
+    while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero--
+    return (digit.codePointAt(0) - zero) % 10
+  })
+  if (/^[+-]?nan$/i.test(plain)) return NaN
+  if (/^[+-]?inf(inity)?$/i.test(plain)) return plain.startsWith('-') ? -Infinity : Infinity
+  const digits = '\\d(?:_?\\d)*'
+  const float = new RegExp(`^[+-]?(?:${digits}(?:\\.(?:${digits})?)?|\\.${digits})(?:e[+-]?${digits})?$`, 'i')
+  return float.test(plain) ? Number(plain.replaceAll('_', '')) : null
+}
+function checkSum(data, itemsField, totalField) {
+  const items = data[itemsField]
+  if (!Array.isArray(items) || !items.length) return `'${itemsField}' has no items to add up`
+  const amounts = items.map((item) => (item && typeof item === 'object' ? cents(item.amount) : null))
+  if (amounts.includes(null)) return `'${itemsField}' has an amount that is not a valid number`
+  const total = cents(data[totalField])
+  if (total === null) return `'${totalField}' is not a valid number`
+  const added = amounts.reduce((sum, amount) => sum + amount, 0)
+  if (added === total) return ''
+  return `'${itemsField}' add up to ${(added / 100).toFixed(2)} but '${totalField}' is ${(total / 100).toFixed(2)}`
+}
+// Returns '' when the rule passes, otherwise the reason.
+function checkRule(data, { field, rule, value }) {
+  const actual = data[field] === undefined ? null : data[field]
+  if (rule === 'sum_equals') return checkSum(data, field, value)
+  if (rule === 'required') return actual !== null && actual !== '' ? '' : `'${field}' is required but missing`
+  if (rule === 'min_value') {
+    if (actual === null) return `'${field}' is null`
+    const number = typeof actual === 'number' ? actual : pyFloat(actual)
+    if (number === null) return `'${field}' is not numeric`
+    return number >= value ? '' : `'${field}'=${pyText(actual)} must be >= ${value}`
+  }
+  if (rule === 'enum') {
+    return value.includes(actual) ? '' : `'${field}'='${pyText(actual)}' is not one of ${value.join(', ')}`
+  }
+  if (rule === 'pattern') {
+    if (actual === null) return `'${field}' is null`
+    return new RegExp(`^(?:${value})$`).test(pyText(actual)) ? '' : `'${field}'='${pyText(actual)}' does not match '${value}'`
+  }
+  return `Unknown rule type '${rule}'`
+}
+// A typed amount: a number when it looks like one, otherwise the text itself.
+function parseAmount(text) {
+  const trimmed = text.trim()
+  if (!trimmed) return null
+  return /^-?\d{1,12}(\.\d{1,6})?$/.test(trimmed) ? Number(trimmed) : trimmed
+}
+/* rules:end */
+</script>
+<script>
+'use strict'
+const DATA = JSON.parse(document.getElementById('runs').textContent)
+const $ = (selector, root = document) => root.querySelector(selector)
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const svg = (name, attrs = {}, parent) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', name)
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value)
+  parent?.append(node)
+  return node
+}
+const element = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props)
+  node.append(...children)
+  return node
+}
+
+// A dependency already reached through another one needs no track of its own.
+function direct(plan, step) {
+  const before = (id) => plan.find((s) => s.step_id === id).depends_on.flatMap((d) => [d, ...before(d)])
+  const implied = new Set(step.depends_on.flatMap(before))
+  return step.depends_on.filter((id) => !implied.has(id))
+}
+
+/* ── The check on the paper invoice ────────────────────────── */
+$('#check').onclick = () => {
+  $('#paper').classList.add('checked')
+  $('#redline').replaceChildren('The lines add up to 4,500.00', element('span', { textContent: '450.00 too much' }))
+}
+
+/* ── The invoice on the line ───────────────────────────────── */
+const PLAN = DATA.plan
+const sample = DATA.invoice
+const form = $('#form')
+const items = $('#items')
+const money = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 })
+// What each stop will do, before the invoice arrives.
+const ABOUT = [
+  ['Read invoice', 'Reads the seller, the lines and the total.'],
+  ['Find seller', 'Looks up the seller.'],
+  ['Find purchase order', 'Looks up the purchase order: your own record that something was ordered.'],
+  ['Check invoice', 'Checks the sum and the other details.'],
+  ['Approve payment', 'Asks a person for a yes or no.'],
+  ['Record it', 'Records the invoice in the company’s accounting system.'],
+  ['Notify approvers', 'Tells the approvers it is recorded.'],
+]
+
+function addItem(description = '', amount = '') {
+  const field = (value, name) => {
+    const input = element('input', { value, autocomplete: 'off' })
+    input.setAttribute('aria-label', name)
+    return input
+  }
+  const remove = element('button', { type: 'button', textContent: '×' })
+  remove.setAttribute('aria-label', 'Remove this line')
+  const amountInput = field(amount, 'Amount')
+  amountInput.inputMode = 'decimal'
+  const row = element('div', { className: 'item' }, field(description, 'Description'), amountInput, remove)
+  remove.onclick = () => {
+    row.remove()
+    $('#add').focus()
+    waiting()
+  }
+  items.append(row)
+}
+function readInvoice() {
+  const data = Object.fromEntries(['invoice_number', 'vendor_id', 'currency', 'due_date'].map((n) => [n, form.elements[n].value]))
+  data.total_amount = parseAmount(form.elements.total_amount.value)
+  data.line_items = [...items.children].map((row) => {
+    const [description, amount] = row.querySelectorAll('input')
+    return { description: description.value, amount: parseAmount(amount.value) }
+  })
+  return data
+}
+const addedUp = (invoice) => invoice.line_items.reduce((sum, item) => sum + Math.round(item.amount * 100), 0) / 100
+const onlyNumbers = (invoice) => invoice.line_items.length > 0 && invoice.line_items.every((item) => typeof item.amount === 'number')
+
+// A failed rule in everyday words.
+function explain(invoice, rule) {
+  if (rule.rule === 'sum_equals') {
+    return onlyNumbers(invoice) && typeof invoice.total_amount === 'number' && addedUp(invoice) !== invoice.total_amount
+      ? `The lines add up to ${money(addedUp(invoice))}, but the invoice asks for ${money(invoice.total_amount)}.`
+      : 'The lines cannot be added up: check the amounts and the total.'
+  }
+  return {
+    invoice_number: 'There is no invoice number.',
+    vendor_id: 'No seller is named.',
+    total_amount: 'The total must be a number, zero or more.',
+    currency: 'The currency must be USD, EUR, GBP or JPY.',
+    due_date: 'The pay-by date must be written year-month-day.',
+  }[rule.field]
+}
+
+// What happens at each of the seven stops.
+function outcome(invoice, approved, trouble) {
+  const steps = PLAN.map(() => ({ state: 'idle', text: 'Did not run.' }))
+  const mark = (id, state, text) => (steps[id - 1] = { state, text })
+  const end = (verdict, tone) => ({ steps, verdict, tone })
+  const count = invoice.line_items.length
+  mark(1, 'pass', `Read ${invoice.invoice_number || 'the invoice'}: ${count} line${count === 1 ? '' : 's'} and a total.`)
+  mark(3, 'pass', 'The purchase order (the record of what was ordered) exists and is still open.')
+  if (invoice.vendor_id !== DATA.vendor.id) {
+    mark(2, 'fail', 'No seller with that id is on file. It tried three times.')
+    return end('Stopped: the seller is unknown.', 'stop')
+  }
+  mark(2, 'pass', `${DATA.vendor.name} is on file and active.`)
+  const failed = DATA.rules.filter((rule) => checkRule(invoice, rule))
+  if (failed.length) {
+    mark(4, 'fail', failed.map((rule) => explain(invoice, rule)).join(' '))
+    return end('Caught before payment.', 'stop')
+  }
+  mark(4, 'pass', 'The lines add up to the total, and the other details are in order.')
+  const request = `${money(invoice.total_amount)} ${invoice.currency} to ${DATA.vendor.name}`
+  if (approved === null) {
+    mark(5, 'wait', `Pay ${request}?`)
+    return end('Waiting for your answer.', '')
+  }
+  if (!approved) {
+    mark(5, 'fail', 'The answer was no.')
+    return end('Cancelled. Nothing was recorded.', 'stop')
+  }
+  mark(5, 'pass', `You approved ${request}.`)
+  if (trouble === 'retry') mark(6, 'pass', 'The accounting system was briefly unavailable. The step tried again and it worked.')
+  else if (trouble === 'crash') mark(6, 'pass', `The computer crashed here. Once restarted, the run carried on without repeating steps 1 to ${DATA.resumedKeeping.length}.`)
+  else mark(6, 'pass', 'Recorded in the company’s accounting system, often called an ERP.')
+  mark(7, 'pass', 'The approvers were told.')
+  return end('Checked, approved and recorded.', 'pass')
+}
+
+let shown = PLAN.map((step, i) => ({ state: 'idle', text: ABOUT[i][1] }))
+let approved = null
+let turn = 0
+let map
+
+const rows = PLAN.map((step, i) => {
+  const row = element('li', {}, element('b', { textContent: ABOUT[i][0] }), element('p'))
+  $('#steps').append(row)
+  return row
+})
+
+// The track is drawn to fit the rows, so every station sits beside its sentence.
+function draw() {
+  const height = $('#steps').offsetHeight
+  const width = $('#map').offsetWidth
+  const at = rows.map((row, i) => ({ x: i === 2 ? width - 30 : 22, y: row.offsetTop - $('#steps').offsetTop + 16 }))
+  const root = svg('svg', { width, height, viewBox: `0 0 ${width} ${height}` })
+  const edges = {}
+  PLAN.forEach((step) => direct(PLAN, step).forEach((id) => {
+    const a = at[id - 1]
+    const b = at[step.step_id - 1]
+    const shift = Math.abs(b.x - a.x)
+    const bend = b.x > a.x ? a.y + 14 : b.y - 14 - shift
+    const d = shift ? `M${a.x} ${a.y} V${bend} L${b.x} ${bend + shift} V${b.y}` : `M${a.x} ${a.y} V${b.y}`
+    edges[`${id}-${step.step_id}`] = svg('path', { d, class: 'edge' }, root)
+  }))
+  const stations = at.map(({ x, y }, i) => {
+    const station = svg('g', { class: `stn ${shown[i].state}`, transform: `translate(${x} ${y})` }, root)
+    svg('circle', { class: 'dot', r: 14 }, station)
+    svg('path', { class: 'tick', d: 'M-6 0l4 5 8-9' }, station)
+    svg('path', { class: 'cross', d: 'M-5-5l10 10M5-5l-10 10' }, station)
+    svg('path', { class: 'hold', d: 'M-3-5v10M3-5v10' }, station)
+    return station
+  })
+  $('#map').replaceChildren(root)
+  map = { root, edges, stations }
+}
+
+function button(text, className, click) {
+  return element('button', { type: 'button', textContent: text, className, onclick: click })
+}
+function render(verdict = '', tone = '') {
+  rows.forEach((row, i) => {
+    row.className = shown[i].state
+    row.querySelector('p').textContent = shown[i].text
+    row.querySelector('.row')?.remove()
+  })
+  if (shown[4].state === 'wait') {
+    rows[4].append(element('div', { className: 'row' }, button('Approve', 'btn small main', () => answer(true)), button('Reject', 'btn small', () => answer(false))))
+  }
+  const line = $('#verdict')
+  line.textContent = verdict
+  line.className = `verdict ${tone}`
+  draw()
+}
+
+const pause = (ms) => new Promise((done) => setTimeout(done, reduced.matches ? 0 : ms))
+function train(map, edge, alive) {
+  if (reduced.matches || !edge) return Promise.resolve()
+  const car = svg('g', {}, map.root)
+  svg('rect', { x: -17, y: -10, width: 34, height: 20, rx: 8, fill: '#10151c', stroke: '#fff', 'stroke-width': 3 }, car)
+  svg('path', { d: 'M-8-1h5M2-1h5', stroke: '#fff', 'stroke-width': 5 }, car)
+  const length = edge.getTotalLength()
+  return new Promise((done) => {
+    let start
+    const frame = (now) => {
+      start ??= now
+      const t = Math.min((now - start) / 620, 1)
+      const eased = t * t * (3 - 2 * t)
+      const here = edge.getPointAtLength(eased * length)
+      const ahead = edge.getPointAtLength(Math.min(eased * length + 1, length))
+      const behind = edge.getPointAtLength(Math.max(eased * length - 1, 0))
+      const angle = (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) / Math.PI
+      car.setAttribute('transform', `translate(${here.x} ${here.y}) rotate(${angle})`)
+      if (t < 1 && alive()) requestAnimationFrame(frame)
+      else {
+        car.remove()
+        done()
+      }
+    }
+    requestAnimationFrame(frame)
+  })
+}
+
+// Sends the invoice down the line, from the given column of stops.
+async function send(from = 0) {
+  const mine = ++turn
+  const alive = () => mine === turn
+  const invoice = readInvoice()
+  const result = outcome(invoice, approved, $('input[name=trouble]:checked').value)
+  const columns = [[1], [2, 3], [4], [5], [6], [7]]
+  if (!from) shown = ABOUT.map(([, text]) => ({ state: 'idle', text }))
+  $('#next').replaceChildren()
+  render()
+  for (const column of columns.slice(from)) {
+    await Promise.all(column.flatMap((id) => direct(PLAN, PLAN[id - 1]).map((before) => train(map, map.edges[`${before}-${id}`], alive))))
+    if (!alive()) return
+    column.forEach((id) => (shown[id - 1] = result.steps[id - 1]))
+    render()
+    if (column.some((id) => shown[id - 1].state !== 'pass')) break
+    await pause(450)
+    if (!alive()) return
+  }
+  shown = shown.map((step, i) => (result.steps[i].state === 'idle' ? result.steps[i] : step))
+  render(result.verdict, result.tone)
+  const sumIsWrong = onlyNumbers(invoice) && typeof invoice.total_amount === 'number' && addedUp(invoice) !== invoice.total_amount
+  if (shown[3].state === 'fail' && sumIsWrong) {
+    $('#next').replaceChildren(button('Send the corrected invoice', 'btn main', () => {
+      form.elements.total_amount.value = addedUp(invoice)
+      approved = null
+      $('#verdict').focus({ preventScroll: true })
+      send()
+    }))
+  }
+}
+function answer(yes) {
+  approved = yes
+  // The buttons are about to go, so keep keyboard focus nearby.
+  $('#verdict').focus({ preventScroll: true })
+  send(3)
+}
+// The invoice changed: clear the line until it is sent again.
+function waiting() {
+  turn++
+  approved = null
+  shown = ABOUT.map(([, text]) => ({ state: 'idle', text }))
+  $('#next').replaceChildren()
+  render()
+}
+function load() {
+  for (const name of ['invoice_number', 'vendor_id', 'currency', 'due_date']) form.elements[name].value = sample[name]
+  form.elements.total_amount.value = sample.total_amount
+  items.replaceChildren()
+  sample.line_items.forEach((item) => addItem(item.description, String(item.amount)))
+  waiting()
+}
+
+let started = false
+form.addEventListener('input', waiting)
+form.addEventListener('submit', (event) => {
+  event.preventDefault()
+  started = true
+  approved = null
+  send()
+})
+$('#trouble').addEventListener('change', waiting)
+$('#add').onclick = () => {
+  addItem()
+  items.lastElementChild.querySelector('input').focus()
+  waiting()
+}
+$('#reset').onclick = () => {
+  $('input[name=trouble]').checked = true
+  load()
+}
+
+$('#copy').onclick = async () => {
+  let done = true
+  try {
+    await navigator.clipboard.writeText($('#commands').textContent)
+  } catch {
+    done = false
+  }
+  $('#copy').textContent = $('#copied').textContent = done ? 'Copied' : 'Copy failed'
+}
+
+load()
+addEventListener('resize', draw)
+document.fonts.ready.then(draw)
+// Plays once, the first time the line is in view.
+new IntersectionObserver((entries, observer) => {
+  if (!entries[0].isIntersecting) return
+  observer.disconnect()
+  if (!started && !approved) send()
+  started = true
+}, { threshold: 0.2 }).observe($('.line'))
+</script>
+</body>
+</html>
